@@ -61,10 +61,14 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="info-label">Network Address</div>
         <div class="info-value">${info.networkAddress}</div>
       </div>
-      <div class="info-item">
+      ${
+        info.broadcastAddress === null
+          ? ''
+          : `<div class="info-item">
         <div class="info-label">Broadcast Address</div>
         <div class="info-value">${info.broadcastAddress}</div>
-      </div>
+      </div>`
+      }
       <div class="info-item">
         <div class="info-label">First Host</div>
         <div class="info-value">${info.firstHost}</div>

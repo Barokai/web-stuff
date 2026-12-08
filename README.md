@@ -7,7 +7,7 @@ A collection of small browser tools and experiments, built as one [Vite](https:/
 | Tool | What it does |
 |---|---|
 | [Audio Visualizer](./audio-visualizer-from-microphone/) | Real-time visualization of microphone input (bars, waves, circles, audio-reactive fractal), with microphone selection and fullscreen |
-| [Network Tools](./network-tools/) | CIDR calculator (network/broadcast address, usable host range, mask) and an "is this IP in the range?" check |
+| [Network Tools](./network-tools/) | IPv4 + IPv6 CIDR calculator (network/broadcast address, usable host range, mask) and an "is this IP in the range?" check |
 | [Camera Utils](./camera-utils/) | Camera preview and capture with filters (invert, grayscale, sepia, ASCII art, pixelate, edge detection) and image download |
 
 Each tool has its own `README.md`, which is also shown in the tool's "Documentation" panel.

@@ -4,14 +4,15 @@ A collection of network-related tools and utilities.
 
 ## CIDR Calculator
 
-Calculate IP ranges from CIDR notation and check if IP addresses are within a specific range.
+Calculate IPv4 and IPv6 ranges from CIDR notation and check if IP addresses are within a specific range.
 
 ### Features
 
 - Convert CIDR notation to IP range information
-- Display network address, broadcast address, and host range
+- Display network address, broadcast address (IPv4 only), and host range
+- IPv6 support: compressed (`::`), expanded and IPv4-embedded (`::ffff:1.2.3.4`) input; output in RFC 5952 form; /127 and /128 handled; zone IDs (`%eth0`) are not accepted
 - Calculate total number of usable hosts
-- Check if a specific IP is within a CIDR range
+- Check if a specific IP is within a CIDR range (an IPv4 address is never in an IPv6 range)
 - Real-time validation of input
 
 ### Technologies
@@ -23,7 +24,7 @@ Calculate IP ranges from CIDR notation and check if IP addresses are within a sp
 
 ### Usage
 
-1. Enter a CIDR notation (e.g., 192.168.1.0/24)
+1. Enter a CIDR notation (e.g., 192.168.1.0/24 or 2001:db8::/32)
 
 2. Click "Calculate Range" to see detailed network information
 
