@@ -7,7 +7,7 @@
   - [x] Spectrum analyzer
   - [x] Beat detection visualization
 - [ ] Audio effects processing
-- [ ] Recording capability
+- [x] Recording capability
 - [x] Visualization presets
 - [x] Custom color schemes
 - [x] Audio source selection (mic/file)

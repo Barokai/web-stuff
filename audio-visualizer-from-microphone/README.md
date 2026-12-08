@@ -19,6 +19,7 @@ An interactive audio visualizer that visualizes microphone input or a local audi
 - Presets: built-in looks (Default, Calm ocean, Fire dance, Mono scope) and your own, saved in the browser's local storage (never leaves your device)
 - Live audio level meter under the canvas
 - Clear status and error messages (starting/loading states; denied, missing or busy microphone; unplayable files), announced to screen readers
+- Recording: save the canvas together with the audio as a WebM (or MP4) video, entirely in the browser
 - Fullscreen mode
 - Audio level monitoring
 - Multiple visualization combinations
@@ -44,6 +45,7 @@ An interactive audio visualizer that visualizes microphone input or a local audi
 
 - **Start/Stop**: Toggle audio processing
 - **Fullscreen**: Toggle fullscreen mode
+- **Record / Stop recording**: Record the visualization and its audio while it is running; the file downloads when you stop (or when the source changes). Needs a browser with `MediaRecorder`; the button is disabled otherwise
 - **Visualization Toggles**: Enable/disable different visualizations
 - **Colors / Sensitivity / Smoothing / Detail**: Tune the look and responsiveness; changes apply immediately (the fractal mode keeps its own colors)
 - **Preset / Save as... / Delete**: Apply a built-in or saved look (colors, sensitivity, smoothing, detail and active modes); save the current settings under a name; delete a saved one. Changing any control switches the selection back to "Custom"
