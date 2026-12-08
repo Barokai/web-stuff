@@ -4,6 +4,7 @@ import readme from '../README.md?raw';
 import { renderDocs } from '../../shared/docs';
 import { FractalVisualizer } from './viz/fractal';
 import { applyGain, schemeColor, type ColorScheme } from './viz/colors';
+import { BUILT_IN_PRESETS, cleanPresetName, loadUserPresets, saveUserPresets, type Settings } from './viz/presets';
 
 interface Window {
   webkitAudioContext: typeof AudioContext;
@@ -71,6 +72,87 @@ document.addEventListener("DOMContentLoaded", () => {
   fftSizeSelect.addEventListener("change", () => {
     fftSize = Number(fftSizeSelect.value);
     if (analyser) analyser.fftSize = fftSize;
+  });
+
+  const presetList = document.getElementById("presetList") as HTMLSelectElement;
+  const savePresetButton = document.getElementById("savePreset") as HTMLButtonElement;
+  const deletePresetButton = document.getElementById("deletePreset") as HTMLButtonElement;
+  let userPresets = loadUserPresets(localStorage);
+
+  function currentSettings(): Settings {
+    return {
+      colorScheme,
+      gain,
+      smoothing,
+      fftSize,
+      modes: { bars: false, waves: false, circles: false, fractal: false, ...activeVisualizations },
+    };
+  }
+
+  function applySettings(settings: Settings) {
+    colorScheme = settings.colorScheme;
+    gain = settings.gain;
+    smoothing = settings.smoothing;
+    fftSize = settings.fftSize;
+    colorSchemeSelect.value = colorScheme;
+    gainInput.value = String(gain);
+    gainValue.textContent = `${gain.toFixed(1)}x`;
+    smoothingInput.value = String(smoothing);
+    smoothingValue.textContent = smoothing.toFixed(2);
+    fftSizeSelect.value = String(fftSize);
+    activeVisualizations = { ...settings.modes };
+    if (analyser) {
+      analyser.fftSize = fftSize;
+      analyser.smoothingTimeConstant = smoothing;
+    }
+    updateButtonStates();
+  }
+
+  function renderPresetList(selected = "") {
+    presetList.replaceChildren(new Option("Custom", ""));
+    const group = (label: string, names: string[]) => {
+      if (names.length === 0) return;
+      const optgroup = document.createElement("optgroup");
+      optgroup.label = label;
+      names.forEach((name) => optgroup.append(new Option(name, name)));
+      presetList.append(optgroup);
+    };
+    group("Built-in", Object.keys(BUILT_IN_PRESETS));
+    group("Saved", Object.keys(userPresets));
+    presetList.value = selected;
+    deletePresetButton.disabled = !(selected in userPresets);
+  }
+
+  presetList.addEventListener("change", () => {
+    const name = presetList.value;
+    const settings = BUILT_IN_PRESETS[name] ?? userPresets[name];
+    if (settings) applySettings(settings);
+    deletePresetButton.disabled = !(name in userPresets);
+  });
+
+  savePresetButton.addEventListener("click", () => {
+    const name = cleanPresetName(prompt("Name for this preset:") ?? "");
+    if (!name) return;
+    userPresets = { ...userPresets, [name]: currentSettings() };
+    if (!saveUserPresets(localStorage, userPresets)) {
+      microphoneInfo.textContent = "Could not save the preset (browser storage unavailable)";
+    }
+    renderPresetList(name);
+  });
+
+  deletePresetButton.addEventListener("click", () => {
+    const { [presetList.value]: _removed, ...rest } = userPresets;
+    userPresets = rest;
+    saveUserPresets(localStorage, userPresets);
+    renderPresetList();
+  });
+
+  // Moving a control away from a preset's values makes the selection "Custom" again.
+  document.querySelector(".settings")!.addEventListener("input", (event) => {
+    if (event.target !== presetList) presetList.value = "";
+  });
+  document.querySelector(".settings")!.addEventListener("change", (event) => {
+    if (event.target !== presetList) presetList.value = "";
   });
 
   let objectUrl: string | undefined;
@@ -470,6 +552,9 @@ document.addEventListener("DOMContentLoaded", () => {
       ctx.stroke();
     }
   }
+
+  visualizationToggles.forEach((btn) => btn.addEventListener("click", () => (presetList.value = "")));
+  renderPresetList("Default");
 });
 
 renderDocs(readme);

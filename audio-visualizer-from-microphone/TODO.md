@@ -8,7 +8,7 @@
   - [ ] Beat detection visualization
 - [ ] Audio effects processing
 - [ ] Recording capability
-- [ ] Visualization presets
+- [x] Visualization presets
 - [x] Custom color schemes
 - [x] Audio source selection (mic/file)
 - [x] Visualization parameters adjustment
