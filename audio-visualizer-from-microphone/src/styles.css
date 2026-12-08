@@ -128,3 +128,9 @@ body {
   gap: 0.25rem;
   font-size: 0.9rem;
 }
+
+.preset-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
