@@ -20,7 +20,7 @@
 - [ ] Memory usage optimization
 - [ ] Performance profiling
 - [ ] Web Worker support
-- [ ] Service Worker for offline support
+- [x] Service Worker for offline support
 - [ ] Better error recovery
 
 ## UI/UX Improvements

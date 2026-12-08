@@ -7,10 +7,11 @@
     "types": ["vite/client", "node"],
     "strict": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "shared", "*/src", "vite.config.ts"]
+  "include": ["src", "shared", "build", "*/src", "vite.config.ts"]
 }

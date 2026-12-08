@@ -1,3 +1,4 @@
+import { registerServiceWorker } from '../../shared/pwa';
 import readme from '../README.md?raw';
 import { renderDocs } from '../../shared/docs';
 import { FractalVisualizer } from './viz/fractal';
@@ -365,3 +366,5 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 renderDocs(readme);
+
+registerServiceWorker();

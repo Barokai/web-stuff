@@ -15,7 +15,7 @@
 - [ ] Implement input validation feedback
 - [ ] Add keyboard shortcuts
 - [ ] Improve performance for large ranges
-- [ ] Add offline support
+- [x] Add offline support
 - [ ] Create API endpoint version
 - [ ] Add copy-to-clipboard functionality
 

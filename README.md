@@ -41,6 +41,9 @@ audio-visualizer-from-microphone/ index.html, README.md, src/
 network-tools/                    index.html, README.md, src/  (tests next to the code: *.test.ts)
 camera-utils/                     index.html, README.md, src/
 shared/docs.ts                    renders a tool's README (marked + DOMPurify)
+shared/pwa.ts                     registers the service worker (production builds only)
+build/service-worker.ts           generates dist/sw.js (precache of the whole build) + test
+public/                           web app manifest and icon, copied to dist/ as is
 vite.config.ts                    lists every page as a build input
 ```
 
@@ -50,10 +53,15 @@ vite.config.ts                    lists every page as a build input
 2. Render the docs from the script: `import readme from '../README.md?raw'` and `renderDocs(readme)` from `shared/docs`.
 3. Add the page to `build.rollupOptions.input` in `vite.config.ts`.
 4. Add a card to the landing page (`index.html`) and a row to the table above.
+5. Add `<link rel="manifest" href="/manifest.webmanifest">` and call `registerServiceWorker()` from `shared/pwa` in the script, so the tool works offline.
 
 ## Deployment
 
 `.github/workflows/static.yml` runs on every push and pull request: install, test, typecheck and build with Bun. On `main`, the `dist/` folder is deployed to GitHub Pages. The build uses a relative base (`./`), so it works under the repository's Pages path.
+
+## Offline / install (PWA)
+
+Every page links `manifest.webmanifest` and registers `sw.js`, which the build generates after bundling: it precaches every file in `dist/` (relative URLs, so it works under `/web-stuff/`) and serves them cache-first. After one online visit all tools work offline, and the site can be installed from the browser menu. Each build gets a new cache name (hash of the files), so a deploy replaces the old cache on the next visit (the update applies on the visit after it is fetched). The service worker is only registered in production builds, not by `bun run dev`. The icon is an SVG only (no PNG sizes), so some browsers may not offer an install prompt.
 
 ## Browser support
 
