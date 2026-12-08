@@ -4,6 +4,7 @@ import readme from '../README.md?raw';
 import { renderDocs } from '../../shared/docs';
 import { FractalVisualizer } from './viz/fractal';
 import { applyGain, schemeColor, type ColorScheme } from './viz/colors';
+import { BeatDetector, PeakHold, logBands } from './viz/analysis';
 import { audioLevel, describeAudioError } from './viz/feedback';
 import { BUILT_IN_PRESETS, cleanPresetName, loadUserPresets, saveUserPresets, type Settings } from './viz/presets';
 
@@ -11,7 +12,7 @@ interface Window {
   webkitAudioContext: typeof AudioContext;
 }
 
-type VisualizationMode = 'bars' | 'waves' | 'circles' | 'fractal';
+type VisualizationMode = 'bars' | 'waves' | 'circles' | 'fractal' | 'spectrum' | 'beat';
 interface VisualizationStates {
   [key: string]: boolean;
 }
@@ -86,7 +87,7 @@ document.addEventListener("DOMContentLoaded", () => {
       gain,
       smoothing,
       fftSize,
-      modes: { bars: false, waves: false, circles: false, fractal: false, ...activeVisualizations },
+      modes: { bars: false, waves: false, circles: false, fractal: false, spectrum: false, beat: false, ...activeVisualizations },
     };
   }
 
@@ -174,7 +175,9 @@ document.addEventListener("DOMContentLoaded", () => {
     bars: true,
     waves: false,
     circles: false,
-    fractal: false
+    fractal: false,
+    spectrum: false,
+    beat: false
   };
   let isRunning = false;
 
@@ -182,6 +185,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const visualizationToggles = document.querySelectorAll('.visualization-toggle') as NodeListOf<HTMLButtonElement>;
 
   const fractalViz = new FractalVisualizer();
+  const beatDetector = new BeatDetector();
+  const peakHold = new PeakHold();
+  let beatFlash = 0;
+  let currentBpm: number | null = null;
 
   function updateButtonStates() {
     startButton.textContent = isRunning ? "Stop Visualizer" : "Start Visualizer";
@@ -247,6 +254,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     startTime = Date.now();
+    beatDetector.reset();
 
     // Check for HTTPS
     if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') {
@@ -342,6 +350,7 @@ document.addEventListener("DOMContentLoaded", () => {
   async function startFileVisualization(file: File) {
     releaseSources();
     startTime = Date.now();
+    beatDetector.reset();
     microphoneInfo.textContent = `Loading ${file.name}...`;
     startButton.disabled = true;
 
@@ -384,6 +393,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function startVisualization(deviceId?: string) {
     audioPlayer.pause();
     audioPlayer.hidden = true;
+    beatDetector.reset();
     microphoneInfo.textContent = "Starting microphone...";
     startButton.disabled = true;
     if (currentStream) {
@@ -489,6 +499,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (activeVisualizations.bars) drawBars(dataArray);
     if (activeVisualizations.waves) drawWaves(dataArray);
     if (activeVisualizations.circles) drawCircles(dataArray);
+    if (activeVisualizations.spectrum) drawSpectrum(dataArray);
+    if (activeVisualizations.beat) drawBeat(dataArray);
 
     // Calculate volumes for warning system
     let maxVolume = 0;
@@ -555,6 +567,50 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     ctx.lineTo(canvas.width, canvas.height / 2);
     ctx.stroke();
+  }
+
+  function drawSpectrum(dataArray: Uint8Array) {
+    const bands = logBands(dataArray, 48);
+    const peaks = peakHold.update(bands);
+    const slot = canvas.width / bands.length;
+    const barWidth = slot * 0.7;
+    const maxHeight = canvas.height * 0.8;
+    bands.forEach((value, i) => {
+      const x = i * slot + (slot - barWidth) / 2;
+      const height = (value / 255) * maxHeight;
+      ctx.fillStyle = schemeColor(colorScheme, i / bands.length, 0.85);
+      ctx.fillRect(x, canvas.height - height, barWidth, height);
+      // Peak-hold cap
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(x, canvas.height - (peaks[i] / 255) * maxHeight - 3, barWidth, 2);
+    });
+    // Frequency labels (approximate: bands are log-spaced from ~lowest bin to Nyquist)
+    const nyquist = (audioContext?.sampleRate ?? 44100) / 2;
+    ctx.fillStyle = "rgba(255,255,255,0.6)";
+    ctx.font = "12px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(`${Math.round(nyquist / dataArray.length)} Hz`, 4, canvas.height - 4);
+    ctx.textAlign = "right";
+    ctx.fillText(`${(nyquist / 1000).toFixed(1)} kHz`, canvas.width - 4, canvas.height - 4);
+  }
+
+  function drawBeat(dataArray: Uint8Array) {
+    const state = beatDetector.update(dataArray, performance.now());
+    if (state.beat) beatFlash = 1;
+    currentBpm = state.bpm;
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const radius = Math.min(centerX, centerY) * (0.3 + 0.7 * (1 - beatFlash));
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+    ctx.strokeStyle = schemeColor(colorScheme, 0.9, beatFlash);
+    ctx.lineWidth = 2 + 10 * beatFlash;
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,0.8)";
+    ctx.font = "16px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(currentBpm ? `~${currentBpm} BPM` : "listening for a beat...", 12, 24);
+    beatFlash = Math.max(0, beatFlash - 0.06);
   }
 
   function drawCircles(dataArray: Uint8Array) {
