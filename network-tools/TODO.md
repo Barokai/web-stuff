@@ -1,7 +1,7 @@
 # Future Improvements
 
 ## Features
-- [ ] Add support for IPv6 addresses
+- [x] Add support for IPv6 addresses
 - [ ] Visual representation of network ranges
 - [ ] Multiple CIDR range comparison
 - [ ] Subnet calculator
@@ -11,7 +11,7 @@
 - [ ] Network address translation (NAT) calculator
 
 ## Technical Improvements
-- [ ] Add unit tests for network calculations
+- [x] Add unit tests for network calculations
 - [ ] Implement input validation feedback
 - [ ] Add keyboard shortcuts
 - [ ] Improve performance for large ranges
