@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: 'self'; script-src 'self' 'unsafe-inline';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: 'self'; media-src 'self' blob:; script-src 'self' 'unsafe-inline';">
     <title>Audio Visualizer</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#121212">
@@ -20,6 +20,8 @@
             <button class="button visualization-toggle" data-mode="circles">Toggle Circles</button>
             <button class="button visualization-toggle" data-mode="fractal">Toggle Fractal</button>
             <button id="changeMicButton" class="button">Change Microphone</button>
+            <button id="fileButton" class="button">Play Audio File</button>
+            <input type="file" id="audioFile" accept="audio/*" hidden>
         </div>
 
         <div id="microphoneSelector" class="mic-selector">
@@ -29,6 +31,7 @@
         </div>
 
         <canvas id="visualizer"></canvas>
+        <audio id="audioPlayer" controls hidden style="width: 100%; margin-top: 1rem;"></audio>
 
         <div class="info-panel">
             <div id="microphoneInfo">No microphone selected</div>

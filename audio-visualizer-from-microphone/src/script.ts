@@ -34,6 +34,12 @@ document.addEventListener("DOMContentLoaded", () => {
   let microphoneLabel: string = "";
   let soundTimeout: ReturnType<typeof setTimeout> | undefined;
   let currentStream: MediaStream | null = null;
+  const fileButton = document.getElementById("fileButton") as HTMLButtonElement;
+  const audioFile = document.getElementById("audioFile") as HTMLInputElement;
+  let audioPlayer = document.getElementById("audioPlayer") as HTMLAudioElement;
+  let objectUrl: string | undefined;
+  // Bumped on every (re)start/stop so an older animation loop ends instead of running alongside a new one.
+  let loopId = 0;
 
   // Add new controls
   let isFullscreen = false;
@@ -179,7 +185,74 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  fileButton.addEventListener("click", () => audioFile.click());
+
+  audioFile.addEventListener("change", () => {
+    const file = audioFile.files?.[0];
+    if (file) {
+      startFileVisualization(file);
+    }
+    audioFile.value = "";
+  });
+
+  function releaseSources() {
+    if (currentStream) {
+      currentStream.getTracks().forEach(track => track.stop());
+      currentStream = null;
+    }
+    audioPlayer.pause();
+    audioPlayer.hidden = true;
+    if (objectUrl) {
+      URL.revokeObjectURL(objectUrl);
+      objectUrl = undefined;
+    }
+    if (audioContext) {
+      audioContext.close();
+      audioContext = undefined;
+    }
+  }
+
+  async function startFileVisualization(file: File) {
+    releaseSources();
+    startTime = Date.now();
+
+    audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    analyser = audioContext.createAnalyser();
+    analyser.fftSize = 256;
+
+    // An <audio> element can only ever be wrapped by one MediaElementSourceNode, so use a fresh one per file.
+    const freshPlayer = audioPlayer.cloneNode(false) as HTMLAudioElement;
+    audioPlayer.replaceWith(freshPlayer);
+    audioPlayer = freshPlayer;
+
+    objectUrl = URL.createObjectURL(file);
+    audioPlayer.src = objectUrl;
+    audioPlayer.hidden = false;
+    // The player's own controls drive playback; the analyser taps the element and passes sound on to the speakers.
+    const source = audioContext.createMediaElementSource(audioPlayer);
+    source.connect(analyser);
+    analyser.connect(audioContext.destination);
+
+    try {
+      await audioPlayer.play();
+    } catch (err) {
+      console.error("Could not play audio file:", err);
+      microphoneInfo.textContent = "Error: Could not play this audio file";
+      releaseSources();
+      return;
+    }
+
+    microphoneInfo.textContent = `Audio file: ${file.name}`;
+    microphoneSelector.classList.remove("visible");
+    soundWarning.style.display = "none";
+    isRunning = true;
+    updateButtonStates();
+    visualize(new Uint8Array(analyser.frequencyBinCount), ++loopId);
+  }
+
   function startVisualization(deviceId?: string) {
+    audioPlayer.pause();
+    audioPlayer.hidden = true;
     if (currentStream) {
       currentStream.getTracks().forEach(track => track.stop());
     }
@@ -228,7 +301,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
           // Add a small delay before starting visualization to allow audio system to initialize
           setTimeout(() => {
-            visualize(dataArray);
+            visualize(dataArray, ++loopId);
             isRunning = true;
             updateButtonStates();
             microphoneSelector.classList.remove("visible");
@@ -246,14 +319,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function stopVisualization() {
-    if (currentStream) {
-      currentStream.getTracks().forEach(track => track.stop());
-      currentStream = null;
-    }
-    if (audioContext) {
-      audioContext.close();
-      audioContext = undefined;
-    }
+    loopId++;
+    releaseSources();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     isRunning = false;
     updateButtonStates();
@@ -268,7 +335,8 @@ document.addEventListener("DOMContentLoaded", () => {
     soundWarning.style.display = "block";
   }
 
-  function visualize(dataArray: Uint8Array<ArrayBuffer>) {
+  function visualize(dataArray: Uint8Array<ArrayBuffer>, id: number) {
+    if (id !== loopId) return;
     analyser!.getByteFrequencyData(dataArray);
     ctx.fillStyle = "#111";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -308,7 +376,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    requestAnimationFrame(() => visualize(dataArray));
+    requestAnimationFrame(() => visualize(dataArray, id));
   }
 
   function drawBars(dataArray: Uint8Array) {
