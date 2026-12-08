@@ -3,6 +3,7 @@ import { registerServiceWorker } from '../../shared/pwa';
 import readme from '../README.md?raw';
 import { renderDocs } from '../../shared/docs';
 import { FractalVisualizer } from './viz/fractal';
+import { applyGain, schemeColor, type ColorScheme } from './viz/colors';
 
 interface Window {
   webkitAudioContext: typeof AudioContext;
@@ -38,6 +39,40 @@ document.addEventListener("DOMContentLoaded", () => {
   const fileButton = document.getElementById("fileButton") as HTMLButtonElement;
   const audioFile = document.getElementById("audioFile") as HTMLInputElement;
   let audioPlayer = document.getElementById("audioPlayer") as HTMLAudioElement;
+  const colorSchemeSelect = document.getElementById("colorScheme") as HTMLSelectElement;
+  const gainInput = document.getElementById("gain") as HTMLInputElement;
+  const gainValue = document.getElementById("gainValue") as HTMLOutputElement;
+  const smoothingInput = document.getElementById("smoothing") as HTMLInputElement;
+  const smoothingValue = document.getElementById("smoothingValue") as HTMLOutputElement;
+  const fftSizeSelect = document.getElementById("fftSize") as HTMLSelectElement;
+  let colorScheme = colorSchemeSelect.value as ColorScheme;
+  let gain = Number(gainInput.value);
+  let smoothing = Number(smoothingInput.value);
+  let fftSize = Number(fftSizeSelect.value);
+
+  /** Applies the current settings to a (new or running) analyser. */
+  function configureAnalyser(node: AnalyserNode) {
+    node.fftSize = fftSize;
+    node.smoothingTimeConstant = smoothing;
+  }
+
+  colorSchemeSelect.addEventListener("change", () => {
+    colorScheme = colorSchemeSelect.value as ColorScheme;
+  });
+  gainInput.addEventListener("input", () => {
+    gain = Number(gainInput.value);
+    gainValue.textContent = `${gain.toFixed(1)}x`;
+  });
+  smoothingInput.addEventListener("input", () => {
+    smoothing = Number(smoothingInput.value);
+    smoothingValue.textContent = smoothing.toFixed(2);
+    if (analyser) analyser.smoothingTimeConstant = smoothing;
+  });
+  fftSizeSelect.addEventListener("change", () => {
+    fftSize = Number(fftSizeSelect.value);
+    if (analyser) analyser.fftSize = fftSize;
+  });
+
   let objectUrl: string | undefined;
   // Bumped on every (re)start/stop so an older animation loop ends instead of running alongside a new one.
   let loopId = 0;
@@ -219,7 +254,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
     analyser = audioContext.createAnalyser();
-    analyser.fftSize = 256;
+    configureAnalyser(analyser);
 
     // An <audio> element can only ever be wrapped by one MediaElementSourceNode, so use a fresh one per file.
     const freshPlayer = audioPlayer.cloneNode(false) as HTMLAudioElement;
@@ -261,7 +296,7 @@ document.addEventListener("DOMContentLoaded", () => {
     audioContext = new (window.AudioContext ||
       (window as any).webkitAudioContext)();
     analyser = audioContext.createAnalyser();
-    analyser.fftSize = 256;
+    configureAnalyser(analyser);
     const bufferLength = analyser.frequencyBinCount;
     const dataArray = new Uint8Array(bufferLength);
 
@@ -338,7 +373,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function visualize(dataArray: Uint8Array<ArrayBuffer>, id: number) {
     if (id !== loopId) return;
+    // The detail setting can change fftSize while running, which changes the number of bins.
+    if (dataArray.length !== analyser!.frequencyBinCount) {
+      dataArray = new Uint8Array(analyser!.frequencyBinCount);
+    }
     analyser!.getByteFrequencyData(dataArray);
+    applyGain(dataArray, gain);
     ctx.fillStyle = "#111";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -386,8 +426,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     for (let i = 0; i < dataArray.length; i++) {
       const barHeight = dataArray[i];
-      const hue = (barHeight / 255) * 120;
-      ctx.fillStyle = `hsl(${hue}, 100%, 50%)`;
+      ctx.fillStyle = schemeColor(colorScheme, barHeight / 255);
       ctx.fillRect(x, canvas.height - barHeight / 2, barWidth, barHeight / 2);
 
       x += barWidth + 1;
@@ -398,7 +437,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const sliceWidth = canvas.width / dataArray.length;
     ctx.beginPath();
     ctx.lineWidth = 2;
-    ctx.strokeStyle = `hsl(200, 100%, 50%)`;
+    ctx.strokeStyle = schemeColor(colorScheme, 0.7);
 
     let x = 0;
     for (let i = 0; i < dataArray.length; i++) {
@@ -423,10 +462,9 @@ document.addEventListener("DOMContentLoaded", () => {
     for (let i = 0; i < dataArray.length; i++) {
       const value = dataArray[i];
       const radius = (value / 255) * Math.min(centerX, centerY);
-      const hue = (i / dataArray.length) * 360;
 
       ctx.beginPath();
-      ctx.strokeStyle = `hsla(${hue}, 100%, 50%, 0.5)`;
+      ctx.strokeStyle = schemeColor(colorScheme, i / dataArray.length, 0.5);
       ctx.lineWidth = 2;
       ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
       ctx.stroke();
