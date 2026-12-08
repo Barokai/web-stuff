@@ -64,10 +64,11 @@
         </div>
 
         <canvas id="visualizer"></canvas>
+        <div class="level" role="meter" aria-label="Audio level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="levelBar" class="level-bar"></div></div>
         <audio id="audioPlayer" controls hidden style="width: 100%; margin-top: 1rem;"></audio>
 
         <div class="info-panel">
-            <div id="microphoneInfo">No microphone selected</div>
+            <div id="microphoneInfo" role="status" aria-live="polite">No microphone selected</div>
             <div id="soundWarning">No sound detected! Check your microphone.</div>
         </div>
 

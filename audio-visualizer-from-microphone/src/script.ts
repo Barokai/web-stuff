@@ -4,6 +4,7 @@ import readme from '../README.md?raw';
 import { renderDocs } from '../../shared/docs';
 import { FractalVisualizer } from './viz/fractal';
 import { applyGain, schemeColor, type ColorScheme } from './viz/colors';
+import { audioLevel, describeAudioError } from './viz/feedback';
 import { BUILT_IN_PRESETS, cleanPresetName, loadUserPresets, saveUserPresets, type Settings } from './viz/presets';
 
 interface Window {
@@ -155,6 +156,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (event.target !== presetList) presetList.value = "";
   });
 
+  const levelMeter = document.querySelector(".level") as HTMLDivElement;
+  const levelBar = document.getElementById("levelBar") as HTMLDivElement;
+
+  function showLevel(level: number) {
+    levelBar.style.width = `${Math.round(level * 100)}%`;
+    levelMeter.setAttribute("aria-valuenow", String(Math.round(level * 100)));
+  }
+
   let objectUrl: string | undefined;
   // Bumped on every (re)start/stop so an older animation loop ends instead of running alongside a new one.
   let loopId = 0;
@@ -227,7 +236,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return true;
     } catch (err) {
       console.error("Microphone permission error:", err);
-      microphoneInfo.textContent = "Please allow microphone access to use this app";
+      microphoneInfo.textContent = describeAudioError(err, "microphone");
       return false;
     }
   }
@@ -333,6 +342,8 @@ document.addEventListener("DOMContentLoaded", () => {
   async function startFileVisualization(file: File) {
     releaseSources();
     startTime = Date.now();
+    microphoneInfo.textContent = `Loading ${file.name}...`;
+    startButton.disabled = true;
 
     audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
     analyser = audioContext.createAnalyser();
@@ -355,10 +366,12 @@ document.addEventListener("DOMContentLoaded", () => {
       await audioPlayer.play();
     } catch (err) {
       console.error("Could not play audio file:", err);
-      microphoneInfo.textContent = "Error: Could not play this audio file";
+      microphoneInfo.textContent = describeAudioError(err, "file");
       releaseSources();
+      startButton.disabled = false;
       return;
     }
+    startButton.disabled = false;
 
     microphoneInfo.textContent = `Audio file: ${file.name}`;
     microphoneSelector.classList.remove("visible");
@@ -371,6 +384,8 @@ document.addEventListener("DOMContentLoaded", () => {
   function startVisualization(deviceId?: string) {
     audioPlayer.pause();
     audioPlayer.hidden = true;
+    microphoneInfo.textContent = "Starting microphone...";
+    startButton.disabled = true;
     if (currentStream) {
       currentStream.getTracks().forEach(track => track.stop());
     }
@@ -421,6 +436,7 @@ document.addEventListener("DOMContentLoaded", () => {
           setTimeout(() => {
             visualize(dataArray, ++loopId);
             isRunning = true;
+            startButton.disabled = false;
             updateButtonStates();
             microphoneSelector.classList.remove("visible");
           }, 500);
@@ -428,17 +444,20 @@ document.addEventListener("DOMContentLoaded", () => {
           console.error('Error getting device info:', err);
           microphoneLabel = audioTrack.label || 'Unknown Microphone';
           microphoneInfo.textContent = `Microphone: ${microphoneLabel}`;
+          startButton.disabled = false;
         }
       })
       .catch((err) => {
         console.error("Error accessing microphone:", err);
-        microphoneInfo.textContent = "Error: Could not access microphone";
+        microphoneInfo.textContent = describeAudioError(err, "microphone");
+        startButton.disabled = false;
       });
   }
 
   function stopVisualization() {
     loopId++;
     releaseSources();
+    showLevel(0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     isRunning = false;
     updateButtonStates();
@@ -461,6 +480,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     analyser!.getByteFrequencyData(dataArray);
     applyGain(dataArray, gain);
+    showLevel(audioLevel(dataArray));
     ctx.fillStyle = "#111";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
