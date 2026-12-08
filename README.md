@@ -30,6 +30,7 @@ bun run dev
 | `bun run preview` | Serve the built `dist/` locally |
 | `bun run test` | Run the unit tests (Vitest) |
 | `bun run typecheck` | Typecheck only |
+| `bun run version:patch` / `version:minor` / `version:major` | Bump the version in `package.json` (shown in every page footer); do it in the same PR as the change |
 
 The microphone and camera need a secure context: `localhost` works, a hosted copy needs HTTPS (GitHub Pages provides it).
 
@@ -41,6 +42,7 @@ audio-visualizer-from-microphone/ index.html, README.md, src/
 network-tools/                    index.html, README.md, src/  (tests next to the code: *.test.ts)
 camera-utils/                     index.html, README.md, src/
 shared/docs.ts                    renders a tool's README (marked + DOMPurify)
+shared/version.ts                 shows the package.json version in the footer
 shared/pwa.ts                     registers the service worker (production builds only)
 build/service-worker.ts           generates dist/sw.js (precache of the whole build) + test
 public/                           web app manifest and icons, copied to dist/ as is
@@ -54,7 +56,7 @@ vite.config.ts                    lists every page as a build input
 2. Render the docs from the script: `import readme from '../README.md?raw'` and `renderDocs(readme)` from `shared/docs`.
 3. Add the page to `build.rollupOptions.input` in `vite.config.ts`.
 4. Add a card to the landing page (`index.html`) and a row to the table above.
-5. Add `<link rel="manifest" href="/manifest.webmanifest">` and call `registerServiceWorker()` from `shared/pwa` in the script, so the tool works offline.
+5. Add `<link rel="manifest" href="/manifest.webmanifest">` and call `registerServiceWorker()` from `shared/pwa` and `showVersion()` from `shared/version` in the script, so the tool works offline and shows the version.
 
 ## Deployment
 

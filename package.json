@@ -1,6 +1,6 @@
 {
   "name": "web-stuff",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Collection of web experiments and tools",
   "type": "module",
@@ -9,7 +9,10 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "version:patch": "npm version patch --no-git-tag-version",
+    "version:minor": "npm version minor --no-git-tag-version",
+    "version:major": "npm version major --no-git-tag-version"
   },
   "dependencies": {
     "dompurify": "^3.5.0",
