@@ -114,3 +114,17 @@ body {
   color: var(--on-surface);
   background: var(--surface);
 }
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  margin: 1rem 0;
+}
+
+.settings label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}

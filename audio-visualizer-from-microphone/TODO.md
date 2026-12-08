@@ -9,9 +9,9 @@
 - [ ] Audio effects processing
 - [ ] Recording capability
 - [ ] Visualization presets
-- [ ] Custom color schemes
+- [x] Custom color schemes
 - [x] Audio source selection (mic/file)
-- [ ] Visualization parameters adjustment
+- [x] Visualization parameters adjustment
 
 ## Technical Improvements
 - [ ] WebGL acceleration

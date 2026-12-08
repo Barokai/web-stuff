@@ -12,6 +12,8 @@ An interactive audio visualizer that visualizes microphone input or a local audi
 - Real-time audio processing
 - Microphone selection support
 - Audio source selection: microphone or a local audio file (played through the speakers with player controls; the file never leaves your device)
+- Color schemes (Spectrum, Ocean, Fire, Mono) for bars, waves and circles
+- Adjustable sensitivity (gain), smoothing and detail (number of frequency bands), applied live
 - Fullscreen mode
 - Audio level monitoring
 - Multiple visualization combinations
@@ -38,6 +40,7 @@ An interactive audio visualizer that visualizes microphone input or a local audi
 - **Start/Stop**: Toggle audio processing
 - **Fullscreen**: Toggle fullscreen mode
 - **Visualization Toggles**: Enable/disable different visualizations
+- **Colors / Sensitivity / Smoothing / Detail**: Tune the look and responsiveness; changes apply immediately (the fractal mode keeps its own colors)
 - **Microphone Selection**: Choose input device
 - **Play Audio File**: Pick an audio file to visualize instead of the microphone (pick the microphone again to switch back)
 
