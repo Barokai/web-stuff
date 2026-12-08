@@ -1,3 +1,4 @@
+import { registerServiceWorker } from '../../shared/pwa';
 import readme from '../README.md?raw';
 import { renderDocs } from '../../shared/docs';
 import { NetworkCalculator, type NetworkInfo } from './lib/network';
@@ -90,3 +91,5 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 renderDocs(readme);
+
+registerServiceWorker();

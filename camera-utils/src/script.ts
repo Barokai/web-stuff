@@ -1,3 +1,4 @@
+import { registerServiceWorker } from '../../shared/pwa';
 import readme from '../README.md?raw';
 import { renderDocs } from '../../shared/docs';
 import { ImageProcessor } from './lib/image-processor';
@@ -233,3 +234,5 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 renderDocs(readme);
+
+registerServiceWorker();
