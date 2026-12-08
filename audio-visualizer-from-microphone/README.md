@@ -1,6 +1,6 @@
 # Audio Visualizer
 
-An interactive audio visualizer that captures microphone input and displays real-time visualizations.
+An interactive audio visualizer that visualizes microphone input or a local audio file and displays real-time visualizations.
 
 ## Features
 
@@ -11,6 +11,7 @@ An interactive audio visualizer that captures microphone input and displays real
   - Fractal: Audio-reactive geometric patterns
 - Real-time audio processing
 - Microphone selection support
+- Audio source selection: microphone or a local audio file (played through the speakers with player controls; the file never leaves your device)
 - Fullscreen mode
 - Audio level monitoring
 - Multiple visualization combinations
@@ -38,6 +39,7 @@ An interactive audio visualizer that captures microphone input and displays real
 - **Fullscreen**: Toggle fullscreen mode
 - **Visualization Toggles**: Enable/disable different visualizations
 - **Microphone Selection**: Choose input device
+- **Play Audio File**: Pick an audio file to visualize instead of the microphone (pick the microphone again to switch back)
 
 ## Setup
 

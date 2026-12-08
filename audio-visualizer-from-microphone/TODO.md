@@ -10,7 +10,7 @@
 - [ ] Recording capability
 - [ ] Visualization presets
 - [ ] Custom color schemes
-- [ ] Audio source selection (mic/file)
+- [x] Audio source selection (mic/file)
 - [ ] Visualization parameters adjustment
 
 ## Technical Improvements
