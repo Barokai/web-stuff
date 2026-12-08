@@ -15,6 +15,8 @@ An interactive audio visualizer that visualizes microphone input or a local audi
 - Color schemes (Spectrum, Ocean, Fire, Mono) for bars, waves and circles
 - Adjustable sensitivity (gain), smoothing and detail (number of frequency bands), applied live
 - Presets: built-in looks (Default, Calm ocean, Fire dance, Mono scope) and your own, saved in the browser's local storage (never leaves your device)
+- Live audio level meter under the canvas
+- Clear status and error messages (starting/loading states; denied, missing or busy microphone; unplayable files), announced to screen readers
 - Fullscreen mode
 - Audio level monitoring
 - Multiple visualization combinations

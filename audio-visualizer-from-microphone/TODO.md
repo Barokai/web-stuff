@@ -27,11 +27,11 @@
 - [ ] Mobile-friendly controls
 - [ ] Touch gesture support
 - [ ] Better microphone selection UI
-- [ ] Visual feedback for audio levels
+- [x] Visual feedback for audio levels
 - [ ] Customizable layout
 - [ ] Accessibility improvements
-- [ ] Better error messages
-- [ ] Loading states
+- [x] Better error messages
+- [x] Loading states
 
 ## Documentation
 - [ ] API documentation

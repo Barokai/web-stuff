@@ -134,3 +134,24 @@ body {
   gap: 0.5rem;
   align-items: center;
 }
+
+.level {
+  height: 8px;
+  margin-top: 0.5rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.level-bar {
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #03dac6, #ffeb3b, #ff5252);
+  background-size: 100vw 100%;
+  transition: width 60ms linear;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
