@@ -43,7 +43,8 @@ camera-utils/                     index.html, README.md, src/
 shared/docs.ts                    renders a tool's README (marked + DOMPurify)
 shared/pwa.ts                     registers the service worker (production builds only)
 build/service-worker.ts           generates dist/sw.js (precache of the whole build) + test
-public/                           web app manifest and icon, copied to dist/ as is
+public/                           web app manifest and icons, copied to dist/ as is
+scripts/make-icons.mjs            regenerates the PNG icons
 vite.config.ts                    lists every page as a build input
 ```
 
@@ -61,7 +62,7 @@ vite.config.ts                    lists every page as a build input
 
 ## Offline / install (PWA)
 
-Every page links `manifest.webmanifest` and registers `sw.js`, which the build generates after bundling: it precaches every file in `dist/` (relative URLs, so it works under `/web-stuff/`) and serves them cache-first. After one online visit all tools work offline, and the site can be installed from the browser menu. Each build gets a new cache name (hash of the files), so a deploy replaces the old cache on the next visit (the update applies on the visit after it is fetched). The service worker is only registered in production builds, not by `bun run dev`. The icon is an SVG only (no PNG sizes), so some browsers may not offer an install prompt.
+Every page links `manifest.webmanifest` and registers `sw.js`, which the build generates after bundling: it precaches every file in `dist/` (relative URLs, so it works under `/web-stuff/`) and serves them cache-first. After one online visit all tools work offline, and the site can be installed from the browser menu. Each build gets a new cache name (hash of the files), so a deploy replaces the old cache on the next visit (the update applies on the visit after it is fetched). The service worker is only registered in production builds, not by `bun run dev`. The icons are `public/icon.svg` plus 192/512 px PNGs, which `node scripts/make-icons.mjs` regenerates (same artwork, no dependencies).
 
 ## Browser support
 
