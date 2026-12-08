@@ -19,6 +19,13 @@ multi-page app and deployed to GitHub Pages from `main`. No framework: plain Typ
 - Put pure logic in `src/lib/` with a `*.test.ts` next to it (Vitest). The UI code stays thin.
 - Keep the root `README.md` (tool table, commands, layout) in sync with what's actually in the repo.
 
+## Versions
+
+- The version lives in `package.json` and is shown in the footer of every page (`shared/version.ts`, injected by Vite).
+- **Always recommend bumping the version, in the same PR as the change** (not afterwards), together with the README and PR
+  description checks. Rule of thumb: `bun run version:patch` (fixes, tweaks), `version:minor` (features), `version:major`
+  (breaking changes). Ask the user if unsure; a docs-only change needs no bump.
+
 ## Before you finish
 
 Run `bun run test` and `bun run build`; CI runs the same and blocks the deploy if either fails.

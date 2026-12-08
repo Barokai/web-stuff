@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vitest/config';
+import pkg from './package.json' with { type: 'json' };
 import { buildServiceWorker } from './build/service-worker.ts';
 
 const page = (path: string) => resolve(import.meta.dirname, path);
@@ -28,6 +29,9 @@ function serviceWorker(): Plugin {
 
 export default defineConfig({
   plugins: [serviceWorker()],
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+  },
   // Relative base so the build works under any path, e.g. https://<user>.github.io/web-stuff/
   base: './',
   build: {
