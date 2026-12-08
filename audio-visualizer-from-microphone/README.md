@@ -9,6 +9,8 @@ An interactive audio visualizer that visualizes microphone input or a local audi
   - Wave Pattern: Oscilloscope-style waveform
   - Circular: Concentric audio-reactive circles
   - Fractal: Audio-reactive geometric patterns
+  - Spectrum: Log-spaced frequency analyzer with peak-hold caps and frequency range labels
+  - Beat: Energy-based beat detection (bass spikes) with a pulsing ring and a tempo estimate (BPM, shown after a few beats; best with a steady beat)
 - Real-time audio processing
 - Microphone selection support
 - Audio source selection: microphone or a local audio file (played through the speakers with player controls; the file never leaves your device)

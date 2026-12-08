@@ -26,11 +26,17 @@ describe('presets', () => {
     expect(Object.keys(loadUserPresets(memory(mixed)))).toEqual(['Good']);
   });
 
+  it('treats modes missing from an older saved preset as off', () => {
+    const { spectrum, beat, ...old } = BUILT_IN_PRESETS.Default.modes;
+    const parsed = parseSettings({ ...BUILT_IN_PRESETS.Default, modes: old });
+    expect(parsed?.modes).toEqual({ ...old, spectrum: false, beat: false });
+  });
+
   it.each([
     { colorScheme: 'nope' },
     { fftSize: 100 },
     { smoothing: 1 },
-    { modes: { bars: true } },
+    { modes: { bars: 'yes' } },
   ])('rejects invalid settings %j', (patch) => {
     expect(parseSettings({ ...BUILT_IN_PRESETS.Default, ...patch })).toBeNull();
   });

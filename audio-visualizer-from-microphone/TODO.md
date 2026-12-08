@@ -4,8 +4,8 @@
 - [ ] Add more visualization modes:
   - [ ] 3D visualizations using WebGL
   - [ ] Particle systems
-  - [ ] Spectrum analyzer
-  - [ ] Beat detection visualization
+  - [x] Spectrum analyzer
+  - [x] Beat detection visualization
 - [ ] Audio effects processing
 - [ ] Recording capability
 - [x] Visualization presets
