@@ -79,7 +79,7 @@ audio file (<audio>) ──────┘   / MediaElementSource      │
 - **Bars**: one bar per bin, height proportional to its value, colored by height.
 - **Waves**: the frequency values drawn as one connected line across the canvas.
 - **Circles**: one concentric circle per bin, its radius proportional to the bin's value.
-- **Fractal**: a Julia set rendered per pixel. Bass modulates zoom and the Julia constant, mids the iteration count, treble the color rotation. It is the most CPU-heavy mode (per-pixel work on the main thread).
+- **Fractal**: a Julia set rendered per pixel. Bass modulates zoom and the Julia constant, mids the iteration count, treble the color rotation. It is the most CPU-heavy mode, so the pixels are computed in a Web Worker (`FractalRenderer` + `fractal.worker.ts`): the main thread sends the spectrum, paints the newest finished frame and keeps the other modes and controls responsive. The fractal can lag a frame or two behind the sound; where workers are unavailable it falls back to computing on the main thread.
 - **Spectrum**: bins are grouped into log-spaced bands (`logBands`, band edges grow exponentially so bass gets as much room as treble, like human hearing), drawn as bars with slowly falling peak-hold caps (`PeakHold`).
 - **Particles**: a `ParticleSystem` samples up to 32 regions of the spectrum; regions above ~35% level emit particles from the bottom edge, louder ones emit more, faster and larger. Particles arc under slight gravity and fade out (capped at 600), colored by their frequency position.
 - **3D**: a slowly swaying wireframe landscape of the last 40 spectra (64 columns each, newest in front), rendered with WebGL (`Landscape`, small `mat4` helpers) into an offscreen canvas that is then drawn onto the main canvas, so recording and fullscreen work unchanged. Height and color follow the level and the color scheme. The button is disabled when WebGL is unavailable.
@@ -89,8 +89,8 @@ Pure logic (colors, bands, beat detection, presets, recording names, gestures, m
 
 ### Performance tips
 
-- Lower **Detail** (fewer bins) and disable the **Fractal** mode first on slow devices; every enabled mode is drawn each frame.
-- A smaller canvas is cheaper: the fractal cost grows with the pixel count, so avoid fullscreen on high-resolution screens when it stutters.
+- Lower **Detail** (fewer bins) first on slow devices; every enabled mode is drawn each frame. The fractal runs in a worker, but a large canvas (fullscreen) still makes it update at a lower rate.
+- A smaller canvas is cheaper: the fractal cost grows with the pixel count.
 - Recording adds encoding work; stop it if frames drop.
 
 ## Browser compatibility
