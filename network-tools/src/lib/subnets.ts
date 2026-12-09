@@ -48,3 +48,35 @@ export function describeRelation(relation: Relation, a: string, b: string): stri
       return `${a} and ${b} are different address families (IPv4 vs IPv6)`;
   }
 }
+
+/**
+ * Merges a list of blocks into the smallest set of CIDR blocks covering exactly the same addresses:
+ * blocks inside others are dropped and adjacent sibling blocks are joined. IPv4 comes before IPv6.
+ */
+export function aggregateBlocks(blocks: Block[]): Block[] {
+  const result: Block[] = [];
+  for (const version of [4, 6] as const) {
+    const sorted = blocks
+      .filter((b) => b.version === version)
+      .sort((a, b) => (a.network === b.network ? a.prefix - b.prefix : a.network < b.network ? -1 : 1));
+    const bits = bitsOf(version);
+    const stack: Block[] = [];
+    for (const block of sorted) {
+      const top = stack[stack.length - 1];
+      if (top && compareBlocks(top, block) !== 'disjoint') continue; // equal to or inside the previous block
+      stack.push(block);
+      // Join siblings (same size, adjacent, first one aligned to the parent) and cascade upwards.
+      while (stack.length >= 2) {
+        const b = stack[stack.length - 1];
+        const a = stack[stack.length - 2];
+        const size = 1n << BigInt(bits - b.prefix);
+        const joinable = a.prefix === b.prefix && b.prefix > 0 && a.network + size === b.network && (a.network & ((size << 1n) - 1n)) === 0n;
+        if (!joinable) break;
+        stack.length -= 2;
+        stack.push({ version, network: a.network, prefix: a.prefix - 1 });
+      }
+    }
+    result.push(...stack);
+  }
+  return result;
+}

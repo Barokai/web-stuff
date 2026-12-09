@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NetworkCalculator } from './network';
-import { compareBlocks, describeRelation, splitBlock } from './subnets';
+import { aggregateBlocks, compareBlocks, describeRelation, splitBlock } from './subnets';
 
 const calc = new NetworkCalculator();
 const block = (cidr: string) => calc.parseBlock(cidr);
@@ -74,5 +74,36 @@ describe('describeRelation', () => {
     expect(describeRelation('equal', 'a', 'b')).toBe('a and b are the same block');
     expect(describeRelation('disjoint', 'a', 'b')).toBe('a and b do not overlap');
     expect(describeRelation('different-family', 'a', 'b')).toContain('different address families');
+  });
+});
+
+describe('aggregateBlocks', () => {
+  const agg = (...cidrs: string[]) => aggregateBlocks(cidrs.map(block)).map((b) => calc.formatBlock(b));
+
+  it('joins sibling blocks and cascades upwards', () => {
+    expect(agg('10.0.0.0/25', '10.0.0.128/26', '10.0.0.192/26')).toEqual(['10.0.0.0/24']);
+    expect(agg('10.0.0.0/26', '10.0.0.64/26', '10.0.0.128/26', '10.0.0.192/26')).toEqual(['10.0.0.0/24']);
+  });
+  it('drops duplicates and blocks inside others', () => {
+    expect(agg('10.0.0.0/8', '10.1.0.0/16', '10.0.0.0/8', '10.255.255.255/32')).toEqual(['10.0.0.0/8']);
+  });
+  it('does not join adjacent blocks that do not form a valid parent', () => {
+    expect(agg('10.0.1.0/24', '10.0.2.0/24')).toEqual(['10.0.1.0/24', '10.0.2.0/24']);
+    expect(agg('10.0.0.0/24', '10.0.2.0/24')).toEqual(['10.0.0.0/24', '10.0.2.0/24']);
+  });
+  it('sorts the result and keeps IPv4 before IPv6', () => {
+    expect(agg('2001:db8:1::/48', '192.168.0.0/24', '10.0.0.0/24', '2001:db8::/48')).toEqual([
+      '10.0.0.0/24',
+      '192.168.0.0/24',
+      '2001:db8::/47',
+    ]);
+  });
+  it('handles /0 and /32 edges', () => {
+    expect(agg('0.0.0.0/1', '128.0.0.0/1')).toEqual(['0.0.0.0/0']);
+    expect(agg('1.2.3.4/32', '1.2.3.5/32')).toEqual(['1.2.3.4/31']);
+    expect(agg('1.2.3.5/32', '1.2.3.6/32')).toEqual(['1.2.3.5/32', '1.2.3.6/32']);
+  });
+  it('returns nothing for an empty list', () => {
+    expect(aggregateBlocks([])).toEqual([]);
   });
 });

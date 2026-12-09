@@ -57,6 +57,7 @@
       </div>
       <div id="splitResult" class="check-result" role="status"></div>
       <ol id="splitList" class="subnet-list"></ol>
+      <div class="export-bar" id="splitExport" hidden></div>
     </div>
 
     <div class="check-panel">
@@ -67,6 +68,18 @@
         <button id="compareBtn" class="button">Compare</button>
       </div>
       <div id="compareResult" class="check-result" role="status"></div>
+    </div>
+
+    <div class="check-panel">
+      <h2>Merge ranges</h2>
+      <div class="input-group">
+        <label for="aggregateInput">Ranges to merge into the fewest CIDR blocks (one per line, or separated by commas):</label>
+        <textarea id="aggregateInput" class="text-input list-input" rows="5" placeholder="10.0.0.0/25&#10;10.0.0.128/26&#10;10.0.0.192/26"></textarea>
+        <button id="aggregateBtn" class="button">Merge</button>
+      </div>
+      <div id="aggregateResult" class="check-result" role="status"></div>
+      <ol id="aggregateList" class="subnet-list"></ol>
+      <div class="export-bar" id="aggregateExport" hidden></div>
     </div>
 
     <div class="info-panel">

@@ -15,6 +15,9 @@ Calculate IPv4 and IPv6 ranges from CIDR notation and check if IP addresses are 
 - Check if a specific IP is within a CIDR range (an IPv4 address is never in an IPv6 range)
 - Real-time validation of input
 - **Split into subnets**: divide the range into equally sized subnets of a longer prefix (IPv4 and IPv6), listed with their host ranges; refuses to produce more than 1,024 subnets at once
+- **Merge ranges**: paste a list of ranges (one per line or comma-separated, IPv4 and IPv6 mixed) and get the smallest set of CIDR blocks covering exactly the same addresses (duplicates and nested blocks are dropped, adjacent siblings joined)
+- **Copy / CSV / JSON export** for split and merge results (CIDR, network, broadcast, host range, counts, mask)
+- Specific validation messages (missing prefix, octet above 255, prefix too long for the address family, ...)
 - **Compare two ranges**: tells whether they are the same block, one contains the other, they do not overlap, or they are different address families (CIDR blocks never partially overlap)
 
 ### Technologies
@@ -32,7 +35,9 @@ Calculate IPv4 and IPv6 ranges from CIDR notation and check if IP addresses are 
 
 3. To split the range, enter the new prefix length under "Split into subnets" and click "Split"; to compare it with another range, use "Compare two ranges"
 
-4. To check if an IP is in range:
+4. To merge a list of ranges, paste them under "Merge ranges" and click "Merge"; use "Copy", "Download CSV" or "Download JSON" below the split or merge results to take them with you
+
+5. To check if an IP is in range:
    - Enter the IP address in the check field
    - Click "Check IP" to verify
 
