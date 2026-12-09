@@ -6,6 +6,7 @@ import { FractalVisualizer } from './viz/fractal';
 import { applyGain, schemeColor, type ColorScheme } from './viz/colors';
 import { BeatDetector, PeakHold, logBands } from './viz/analysis';
 import { formatElapsed, pickRecordingMimeType, recordingFileName } from './viz/recording';
+import { classifyGesture, cycle, isDoubleTap, type Point } from './viz/gestures';
 import { audioLevel, describeAudioError } from './viz/feedback';
 import { BUILT_IN_PRESETS, cleanPresetName, loadUserPresets, saveUserPresets, type Settings } from './viz/presets';
 
@@ -256,25 +257,70 @@ document.addEventListener("DOMContentLoaded", () => {
     visualizationToggles.forEach(btn => {
       const mode = btn.dataset.mode as VisualizationMode;
       btn.classList.toggle('active', activeVisualizations[mode]);
+      btn.setAttribute('aria-pressed', String(!!activeVisualizations[mode]));
     });
   }
 
-  toggleFullscreenBtn.addEventListener("click", () => {
-    if (!isFullscreen) {
-      if (canvas.requestFullscreen) {
-        canvas.requestFullscreen();
-      }
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen();
-      }
+  /** Native fullscreen where supported (not on iPhone), otherwise a CSS-only fullscreen. */
+  function toggleFullscreen() {
+    if (!canvas.requestFullscreen) {
+      isFullscreen = !isFullscreen;
+      canvas.classList.toggle('fullscreen', isFullscreen);
+      return;
     }
-    isFullscreen = !isFullscreen;
-  });
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else {
+      canvas.requestFullscreen().catch(() => {
+        isFullscreen = true;
+        canvas.classList.add('fullscreen');
+      });
+    }
+  }
+
+  toggleFullscreenBtn.addEventListener("click", toggleFullscreen);
 
   document.addEventListener('fullscreenchange', () => {
     isFullscreen = !!document.fullscreenElement;
     canvas.classList.toggle('fullscreen', isFullscreen);
+  });
+
+  // Touch gestures on the canvas: double tap = fullscreen, swipe = next/previous color scheme.
+  const schemes = Array.from(colorSchemeSelect.options).map(option => option.value);
+  let touchStart: Point | null = null;
+  let lastTap: number | null = null;
+  canvas.addEventListener('touchstart', event => {
+    const touch = event.touches[0];
+    touchStart = { x: touch.clientX, y: touch.clientY, t: event.timeStamp };
+  }, { passive: true });
+  canvas.addEventListener('touchend', event => {
+    const touch = event.changedTouches[0];
+    if (!touchStart || !touch) return;
+    const gesture = classifyGesture(touchStart, { x: touch.clientX, y: touch.clientY, t: event.timeStamp });
+    touchStart = null;
+    if (gesture === 'tap') {
+      if (isDoubleTap(lastTap, event.timeStamp)) {
+        lastTap = null;
+        toggleFullscreen();
+      } else {
+        lastTap = event.timeStamp;
+      }
+    } else if (gesture) {
+      colorSchemeSelect.value = cycle(schemes, colorSchemeSelect.value, gesture === 'swipe-left' ? 1 : -1);
+      colorSchemeSelect.dispatchEvent(new Event('change'));
+      presetList.value = "";
+    }
+  });
+
+  // Keyboard shortcuts (ignored while typing in a field).
+  document.addEventListener('keydown', event => {
+    const target = event.target as HTMLElement;
+    if (event.ctrlKey || event.metaKey || event.altKey || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(target.tagName)) return;
+    if (event.key === 'f') toggleFullscreen();
+    else if (event.key === ' ') {
+      event.preventDefault();
+      startButton.click();
+    }
   });
 
   // Remove old mode button listeners and add new toggle listeners
@@ -345,7 +391,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   changeMicButton.addEventListener("click", () => {
     updateMicrophoneList();
-    microphoneSelector.classList.toggle("visible");
+    const visible = microphoneSelector.classList.toggle("visible");
+    changeMicButton.setAttribute("aria-expanded", String(visible));
   });
 
   microphoneList.addEventListener("change", () => {

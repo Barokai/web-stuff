@@ -24,12 +24,12 @@
 - [ ] Better error recovery
 
 ## UI/UX Improvements
-- [ ] Mobile-friendly controls
-- [ ] Touch gesture support
+- [x] Mobile-friendly controls
+- [x] Touch gesture support
 - [ ] Better microphone selection UI
 - [x] Visual feedback for audio levels
 - [ ] Customizable layout
-- [ ] Accessibility improvements
+- [x] Accessibility improvements
 - [x] Better error messages
 - [x] Loading states
 

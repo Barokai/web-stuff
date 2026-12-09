@@ -155,3 +155,66 @@ body {
   opacity: 0.6;
   cursor: progress;
 }
+
+:focus-visible {
+  outline: 3px solid #03dac6;
+  outline-offset: 2px;
+}
+
+#visualizer {
+  touch-action: pan-y;
+}
+
+@media (pointer: coarse) {
+  .button,
+  .mic-select {
+    min-height: 44px;
+  }
+
+  .settings input[type="range"] {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+
+  .controls {
+    gap: 8px;
+  }
+
+  .controls .button {
+    flex: 1 1 calc(50% - 8px);
+    padding: 12px 8px;
+  }
+
+  .settings {
+    flex-direction: column;
+  }
+
+  .settings label,
+  .mic-select {
+    max-width: none;
+    width: 100%;
+  }
+
+  .preset-row {
+    flex-wrap: wrap;
+  }
+
+  #visualizer {
+    height: 50vh;
+    min-height: 220px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .level-bar {
+    transition: none;
+  }
+}
