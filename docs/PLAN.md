@@ -23,10 +23,15 @@ compare first, merge and export after).
 - `AudioContext` created in the `suspended` state (iOS and others): resume on the user's gesture.
 - Decision logic as small pure functions with tests; the hardware cases need a manual check.
 
-## 3. Camera utils: brightness/contrast and recording with filters (next)
+## 3. Camera utils
 
-Lower priority, a feature gain rather than a gap. Brightness/contrast controls and recording the filtered video (reusing
-the audio visualizer's `recording.ts` helpers).
+- **Done (v2.16.0):** brightness/contrast sliders; fixed the download ignoring the sepia, pixelate and edge filters; shared
+  render path for preview and download; the first unit tests for this tool.
+- **Open, a separate larger change:** recording the filtered video. The tool only filters *captured photos*; the live
+  preview is the raw camera. Recording a filtered video first needs a live filtered preview (per-frame rendering on a
+  canvas, with ASCII and edge detection being heavy at 1024 px, probably needing a lower preview resolution or the
+  fractal-style Web Worker approach), then `MediaRecorder` on `canvas.captureStream()`, reusing the audio visualizer's
+  `recording.ts` helpers. Only worth it if a live filtered preview is wanted in its own right.
 
 ## Not worth doing (no evidence of a need)
 

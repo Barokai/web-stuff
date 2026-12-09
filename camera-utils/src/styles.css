@@ -170,3 +170,22 @@ canvas {
   text-indent: 0.01px;
   text-overflow: '';
 }
+
+.adjust-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: end;
+}
+
+.adjust-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--success);
+  outline-offset: 2px;
+}

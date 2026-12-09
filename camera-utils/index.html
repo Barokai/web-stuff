@@ -39,6 +39,15 @@
         <button class="button filter-toggle" data-filter="pixelate">Pixelate</button>
         <button class="button filter-toggle" data-filter="edges">Edge Detection</button>
       </div>
+      <div class="adjust-controls">
+        <label>Brightness <output id="brightnessValue">0</output>
+          <input type="range" id="brightness" min="-100" max="100" step="1" value="0">
+        </label>
+        <label>Contrast <output id="contrastValue">0</output>
+          <input type="range" id="contrast" min="-100" max="100" step="1" value="0">
+        </label>
+        <button id="resetAdjust" class="button" type="button" disabled>Reset</button>
+      </div>
     </div>
 
     <div class="info-panel">

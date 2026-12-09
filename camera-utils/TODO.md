@@ -5,7 +5,7 @@
   - [ ] Blur effect
   - [ ] Sharpen effect
   - [ ] Color balance
-  - [ ] Brightness/Contrast controls
+  - [x] Brightness/Contrast controls
 - [ ] Filter strength adjustment sliders
 - [ ] Face detection and filters
 - [ ] Record video with filters

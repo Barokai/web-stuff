@@ -18,7 +18,8 @@ A collection of camera-based utilities and image filters.
   - ASCII art (improved detail)
   - Pixelate
   - Edge Detection
-- Download processed images
+- Brightness and contrast sliders (-100..100, applied before the filter, with a reset button)
+- Download processed images (exactly what the preview shows, for every filter)
 - Resolution limit for better performance
 
 ## Technologies
@@ -46,6 +47,7 @@ A collection of camera-based utilities and image filters.
 - **Take Photo**: Capture current frame
 - **Download**: Save processed image
 - **Filters**: Apply different effects to captured photo
+- **Brightness / Contrast**: Adjust the captured photo; changes apply immediately and are included in the download. They do not affect the live camera preview, only the captured photo
 
 ## Setup
 
