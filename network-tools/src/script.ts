@@ -3,6 +3,7 @@ import { registerServiceWorker } from '../../shared/pwa';
 import readme from '../README.md?raw';
 import { renderDocs } from '../../shared/docs';
 import { NetworkCalculator, type NetworkInfo } from './lib/network';
+import { compareBlocks, describeRelation, splitBlock } from './lib/subnets';
 
 document.addEventListener('DOMContentLoaded', () => {
   const cidrInput = document.getElementById('cidrInput') as HTMLInputElement;
@@ -54,6 +55,49 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (error) {
       checkResult.className = 'check-result error';
       checkResult.textContent = 'Invalid IP address or CIDR notation';
+    }
+  });
+
+  const splitPrefix = document.getElementById('splitPrefix') as HTMLInputElement;
+  const splitBtn = document.getElementById('splitBtn') as HTMLButtonElement;
+  const splitResult = document.getElementById('splitResult') as HTMLDivElement;
+  const splitList = document.getElementById('splitList') as HTMLOListElement;
+  const compareInput = document.getElementById('compareInput') as HTMLInputElement;
+  const compareBtn = document.getElementById('compareBtn') as HTMLButtonElement;
+  const compareResult = document.getElementById('compareResult') as HTMLDivElement;
+
+  function showMessage(target: HTMLElement, text: string, kind: 'success' | 'error' | '') {
+    target.className = `check-result ${kind}`.trim();
+    target.textContent = text;
+  }
+
+  splitBtn.addEventListener('click', () => {
+    splitList.replaceChildren();
+    try {
+      const block = calculator.parseBlock(cidrInput.value);
+      const subnets = splitBlock(block, Number(splitPrefix.value));
+      for (const subnet of subnets) {
+        const info = calculator.calculateCIDR(calculator.formatBlock(subnet));
+        const item = document.createElement('li');
+        item.textContent = `${calculator.formatBlock(subnet)} `;
+        const range = document.createElement('small');
+        range.textContent = `${info.firstHost} – ${info.lastHost}`;
+        item.append(range);
+        splitList.append(item);
+      }
+      showMessage(splitResult, `${calculator.formatBlock(block)} split into ${subnets.length.toLocaleString()} subnet(s) of /${splitPrefix.value}`, 'success');
+    } catch (error) {
+      showMessage(splitResult, error instanceof Error ? error.message : 'Invalid input', 'error');
+    }
+  });
+
+  compareBtn.addEventListener('click', () => {
+    try {
+      const a = calculator.parseBlock(cidrInput.value);
+      const b = calculator.parseBlock(compareInput.value);
+      showMessage(compareResult, describeRelation(compareBlocks(a, b), calculator.formatBlock(a), calculator.formatBlock(b)), 'success');
+    } catch (error) {
+      showMessage(compareResult, 'Invalid CIDR notation (check both ranges)', 'error');
     }
   });
 

@@ -18,7 +18,14 @@ interface ParsedAddress {
   value: bigint;
 }
 
-const bitsOf = (version: 4 | 6) => (version === 4 ? 32 : 128);
+/** A CIDR block: `network` is the first address (host bits cleared). */
+export interface Block {
+  version: 4 | 6;
+  network: bigint;
+  prefix: number;
+}
+
+export const bitsOf = (version: 4 | 6) => (version === 4 ? 32 : 128);
 const allOnes = (bits: number) => (1n << BigInt(bits)) - 1n;
 
 export class NetworkCalculator {
@@ -45,6 +52,18 @@ export class NetworkCalculator {
       usableHosts: hasNetworkAndBroadcast ? totalAddresses - 2n : totalAddresses,
       subnetMask: this.format(mask, version),
     };
+  }
+
+  /** Parses CIDR notation into a normalized block (host bits cleared). */
+  parseBlock(cidr: string): Block {
+    const { address, prefixLength } = this.parseCIDR(cidr);
+    const mask = this.createMask(prefixLength, bitsOf(address.version));
+    return { version: address.version, network: address.value & mask, prefix: prefixLength };
+  }
+
+  /** Formats a block as `address/prefix` (IPv6 in RFC 5952 form). */
+  formatBlock(block: Block): string {
+    return `${this.format(block.network, block.version)}/${block.prefix}`;
   }
 
   isIPInRange(ip: string, cidr: string): boolean {
