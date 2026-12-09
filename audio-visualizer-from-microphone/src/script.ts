@@ -5,6 +5,7 @@ import { renderDocs } from '../../shared/docs';
 import { FractalVisualizer } from './viz/fractal';
 import { applyGain, schemeColor, type ColorScheme } from './viz/colors';
 import { BeatDetector, PeakHold, logBands } from './viz/analysis';
+import { formatElapsed, pickRecordingMimeType, recordingFileName } from './viz/recording';
 import { audioLevel, describeAudioError } from './viz/feedback';
 import { BUILT_IN_PRESETS, cleanPresetName, loadUserPresets, saveUserPresets, type Settings } from './viz/presets';
 
@@ -157,6 +158,64 @@ document.addEventListener("DOMContentLoaded", () => {
     if (event.target !== presetList) presetList.value = "";
   });
 
+  // --- Recording: canvas video + the analysed audio, saved as a WebM/MP4 download ---
+  const recordButton = document.getElementById("recordButton") as HTMLButtonElement;
+  const recordingMimeType =
+    typeof MediaRecorder === "undefined" ? null : pickRecordingMimeType((type) => MediaRecorder.isTypeSupported(type));
+  let recordingDestination: MediaStreamAudioDestinationNode | undefined;
+  let recorder: MediaRecorder | undefined;
+  let recordingStartedAt = 0;
+  let recordingTimer: ReturnType<typeof setInterval> | undefined;
+
+  /** Routes the analysed audio into a stream the recorder can use (nothing is played through it). */
+  function attachRecordingTap() {
+    recordingDestination = audioContext!.createMediaStreamDestination();
+    analyser!.connect(recordingDestination);
+  }
+
+  function updateRecordButton() {
+    const recording = recorder?.state === "recording";
+    recordButton.textContent = recording ? `Stop recording ${formatElapsed(Date.now() - recordingStartedAt)}` : "Record";
+    recordButton.classList.toggle("active", recording);
+    recordButton.disabled = !recordingMimeType || !(isRunning || recording);
+    if (!recordingMimeType) recordButton.title = "Recording is not supported by this browser";
+  }
+
+  function startRecording() {
+    if (!recordingMimeType || !recordingDestination || recorder?.state === "recording") return;
+    const stream = new MediaStream([
+      ...canvas.captureStream(30).getVideoTracks(),
+      ...recordingDestination.stream.getAudioTracks(),
+    ]);
+    const chunks: Blob[] = [];
+    const active = new MediaRecorder(stream, { mimeType: recordingMimeType });
+    active.ondataavailable = (event) => event.data.size > 0 && chunks.push(event.data);
+    active.onstop = () => {
+      clearInterval(recordingTimer);
+      stream.getTracks().forEach((track) => track.stop());
+      if (chunks.length > 0) {
+        const url = URL.createObjectURL(new Blob(chunks, { type: recordingMimeType }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = recordingFileName(new Date(), recordingMimeType);
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      }
+      updateRecordButton();
+    };
+    recorder = active;
+    recordingStartedAt = Date.now();
+    recordingTimer = setInterval(updateRecordButton, 500);
+    active.start(1000);
+    updateRecordButton();
+  }
+
+  function stopRecording() {
+    if (recorder?.state === "recording") recorder.stop();
+  }
+
+  recordButton.addEventListener("click", () => (recorder?.state === "recording" ? stopRecording() : startRecording()));
+
   const levelMeter = document.querySelector(".level") as HTMLDivElement;
   const levelBar = document.getElementById("levelBar") as HTMLDivElement;
 
@@ -191,6 +250,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentBpm: number | null = null;
 
   function updateButtonStates() {
+    updateRecordButton();
     startButton.textContent = isRunning ? "Stop Visualizer" : "Start Visualizer";
     startButton.classList.toggle('active', isRunning);
     visualizationToggles.forEach(btn => {
@@ -331,6 +391,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   function releaseSources() {
+    stopRecording();
     if (currentStream) {
       currentStream.getTracks().forEach(track => track.stop());
       currentStream = null;
@@ -357,6 +418,7 @@ document.addEventListener("DOMContentLoaded", () => {
     audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
     analyser = audioContext.createAnalyser();
     configureAnalyser(analyser);
+    attachRecordingTap();
 
     // An <audio> element can only ever be wrapped by one MediaElementSourceNode, so use a fresh one per file.
     const freshPlayer = audioPlayer.cloneNode(false) as HTMLAudioElement;
@@ -393,6 +455,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function startVisualization(deviceId?: string) {
     audioPlayer.pause();
     audioPlayer.hidden = true;
+    stopRecording();
     beatDetector.reset();
     microphoneInfo.textContent = "Starting microphone...";
     startButton.disabled = true;
@@ -404,6 +467,7 @@ document.addEventListener("DOMContentLoaded", () => {
       (window as any).webkitAudioContext)();
     analyser = audioContext.createAnalyser();
     configureAnalyser(analyser);
+    attachRecordingTap();
     const bufferLength = analyser.frequencyBinCount;
     const dataArray = new Uint8Array(bufferLength);
 
@@ -631,6 +695,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   visualizationToggles.forEach((btn) => btn.addEventListener("click", () => (presetList.value = "")));
   renderPresetList("Default");
+  updateRecordButton();
 });
 
 renderDocs(readme);
