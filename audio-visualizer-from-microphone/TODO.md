@@ -19,7 +19,7 @@
 - [ ] Better frequency analysis
 - [ ] Memory usage optimization
 - [ ] Performance profiling
-- [ ] Web Worker support
+- [x] Web Worker support (fractal mode)
 - [x] Service Worker for offline support
 - [ ] Better error recovery
 

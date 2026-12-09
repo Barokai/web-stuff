@@ -2,7 +2,7 @@ import { showVersion } from '../../shared/version';
 import { registerServiceWorker } from '../../shared/pwa';
 import readme from '../README.md?raw';
 import { renderDocs } from '../../shared/docs';
-import { FractalVisualizer } from './viz/fractal';
+import { FractalRenderer } from './viz/fractal-renderer';
 import { ParticleSystem } from './viz/particles';
 import { Landscape } from './viz/landscape';
 import { applyGain, schemeColor, type ColorScheme } from './viz/colors';
@@ -249,7 +249,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const toggleFullscreenBtn = document.getElementById("toggleFullscreen") as HTMLButtonElement;
   const visualizationToggles = document.querySelectorAll('.visualization-toggle') as NodeListOf<HTMLButtonElement>;
 
-  const fractalViz = new FractalVisualizer();
+  const fractalViz = new FractalRenderer();
   const particles = new ParticleSystem();
   const landscape = new Landscape();
   const landscapeButton = document.querySelector('[data-mode=landscape]') as HTMLButtonElement;

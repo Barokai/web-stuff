@@ -14,7 +14,12 @@ export class FractalVisualizer implements AudioVisualization {
     draw(ctx: CanvasRenderingContext2D, dataArray: Uint8Array) {
         const width = ctx.canvas.width;
         const height = ctx.canvas.height;
-        const imageData = ctx.createImageData(width, height);
+        ctx.putImageData(new ImageData(this.render(dataArray, width, height), width, height), 0, 0);
+    }
+
+    /** Computes the next frame as RGBA pixels (DOM-free, so it can run in a Web Worker). */
+    render(dataArray: Uint8Array, width: number, height: number): Uint8ClampedArray<ArrayBuffer> {
+        const imageData = { data: new Uint8ClampedArray(width * height * 4) };
 
         // Calculate audio metrics for different frequency ranges
         const bassRange = dataArray.slice(0, 10);
@@ -73,7 +78,7 @@ export class FractalVisualizer implements AudioVisualization {
             }
         }
 
-        ctx.putImageData(imageData, 0, 0);
+        return imageData.data;
     }
 
     private julia(x0: number, y0: number) {
