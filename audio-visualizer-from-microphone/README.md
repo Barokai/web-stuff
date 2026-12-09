@@ -20,7 +20,8 @@ An interactive audio visualizer that visualizes microphone input or a local audi
 - Live audio level meter under the canvas
 - Clear status and error messages (starting/loading states; denied, missing or busy microphone; unplayable files), announced to screen readers
 - Recording: save the canvas together with the audio as a WebM (or MP4) video, entirely in the browser
-- Fullscreen mode
+- Fullscreen mode (with a CSS fallback where the Fullscreen API is missing, e.g. iPhone)
+- Mobile-friendly layout with larger touch targets, touch gestures and keyboard shortcuts; toggle state, panels and the canvas are exposed to assistive technology
 - Audio level monitoring
 - Multiple visualization combinations
 
@@ -44,7 +45,9 @@ An interactive audio visualizer that visualizes microphone input or a local audi
 ## Controls
 
 - **Start/Stop**: Toggle audio processing
-- **Fullscreen**: Toggle fullscreen mode
+- **Fullscreen**: Toggle fullscreen mode (key `F`, or double-tap the canvas)
+- **Swipe left/right on the canvas**: Next/previous color scheme
+- **Space**: Start/stop (when no control has focus)
 - **Record / Stop recording**: Record the visualization and its audio while it is running; the file downloads when you stop (or when the source changes). Needs a browser with `MediaRecorder`; the button is disabled otherwise
 - **Visualization Toggles**: Enable/disable different visualizations
 - **Colors / Sensitivity / Smoothing / Detail**: Tune the look and responsiveness; changes apply immediately (the fractal mode keeps its own colors)
