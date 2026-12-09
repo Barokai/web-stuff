@@ -48,6 +48,27 @@
       </div>
     </div>
 
+    <div class="check-panel">
+      <h2>Split into subnets</h2>
+      <div class="input-group">
+        <label for="splitPrefix">Split the range above into subnets with prefix length /</label>
+        <input type="number" id="splitPrefix" class="text-input" min="0" max="128" value="26" inputmode="numeric">
+        <button id="splitBtn" class="button">Split</button>
+      </div>
+      <div id="splitResult" class="check-result" role="status"></div>
+      <ol id="splitList" class="subnet-list"></ol>
+    </div>
+
+    <div class="check-panel">
+      <h2>Compare two ranges</h2>
+      <div class="input-group">
+        <label for="compareInput">Compare the range above with:</label>
+        <input type="text" id="compareInput" class="text-input" placeholder="e.g., 192.168.1.64/26">
+        <button id="compareBtn" class="button">Compare</button>
+      </div>
+      <div id="compareResult" class="check-result" role="status"></div>
+    </div>
+
     <div class="info-panel">
       <h3>Examples</h3>
       <ul>

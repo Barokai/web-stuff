@@ -4,7 +4,7 @@
 - [x] Add support for IPv6 addresses
 - [ ] Visual representation of network ranges
 - [ ] Multiple CIDR range comparison
-- [ ] Subnet calculator
+- [x] Subnet calculator (split into subnets)
 - [ ] Export results to CSV/JSON
 - [ ] Save favorite/common network ranges
 - [ ] Batch processing of IP checks
