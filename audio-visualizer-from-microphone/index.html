@@ -68,6 +68,22 @@
             </label>
         </div>
 
+        <details class="settings effects" id="effects">
+            <summary>Effects (audio files only)</summary>
+            <label>Bass <output id="bassValue">0 dB</output>
+                <input type="range" id="bass" min="-12" max="12" step="1" value="0">
+            </label>
+            <label>Treble <output id="trebleValue">0 dB</output>
+                <input type="range" id="treble" min="-12" max="12" step="1" value="0">
+            </label>
+            <label>Echo <output id="echoValue">0%</output>
+                <input type="range" id="echo" min="0" max="1" step="0.05" value="0">
+            </label>
+            <label>Reverb <output id="reverbValue">0%</output>
+                <input type="range" id="reverb" min="0" max="1" step="0.05" value="0">
+            </label>
+        </details>
+
         <canvas id="visualizer" role="img" aria-label="Audio visualization. Double-tap or press F for fullscreen; swipe sideways to change colors."></canvas>
         <div class="level" role="meter" aria-label="Audio level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="levelBar" class="level-bar"></div></div>
         <audio id="audioPlayer" controls hidden style="width: 100%; margin-top: 1rem;"></audio>

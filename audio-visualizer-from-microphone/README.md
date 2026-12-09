@@ -25,6 +25,7 @@ An interactive audio visualizer that visualizes microphone input or a local audi
 - Audio level monitoring
 - Particle mode: sound-reactive bursts rising from the bottom
 - 3D mode: a WebGL landscape of recent spectra
+- Audio effects for played files: bass, treble, echo and reverb
 - Multiple visualization combinations
 
 ## Technologies
@@ -55,6 +56,7 @@ An interactive audio visualizer that visualizes microphone input or a local audi
 - **Colors / Sensitivity / Smoothing / Detail**: Tune the look and responsiveness; changes apply immediately (the fractal mode keeps its own colors)
 - **Preset / Save as... / Delete**: Apply a built-in or saved look (colors, sensitivity, smoothing, detail and active modes); save the current settings under a name; delete a saved one. Changing any control switches the selection back to "Custom"
 - **Microphone Selection**: Choose input device. The list hides duplicate system aliases, preselects the active device, updates when devices are plugged in or removed, and closes after a choice. The choice is remembered and used on the next start if the device is still there
+- **Effects (audio files only)**: Bass and treble (±12 dB shelves at 200 Hz / 3 kHz), echo and reverb amounts. They change what you hear, what is visualized and what is recorded, live while the file plays. They are not applied to the microphone (it is never played back) and are not part of presets
 - **Play Audio File**: Pick an audio file to visualize instead of the microphone (pick the microphone again to switch back)
 
 ## How it works
@@ -62,13 +64,12 @@ An interactive audio visualizer that visualizes microphone input or a local audi
 ### Audio pipeline
 
 ```
-microphone (getUserMedia) ─┐
-                           ├─► MediaStreamSource ─► AnalyserNode ─► (no output to speakers)
-audio file (<audio>) ──────┘   / MediaElementSource      │
-                                                         └─► MediaStreamDestination ─► MediaRecorder
+microphone (getUserMedia) ─► MediaStreamSource ────────────┐
+                                                           ├─► AnalyserNode ─► MediaStreamDestination ─► MediaRecorder
+audio file (<audio>) ─► MediaElementSource ─► EffectsChain ┘        └─► speakers (files only)
 ```
 
-- The microphone stream (or the `<audio>` element playing a chosen file) feeds an `AnalyserNode`. A file is also routed to the speakers; the microphone never is, to avoid feedback.
+- The microphone stream (or the `<audio>` element playing a chosen file) feeds an `AnalyserNode`. For files, the sound first passes the `EffectsChain` (bass/treble shelf filters, then dry + feedback-delay echo + convolution reverb in parallel; the reverb impulse is generated decaying noise). A file is also routed to the speakers; the microphone never is, to avoid feedback.
 - Every animation frame (`requestAnimationFrame`) the page reads `getByteFrequencyData` (0-255 per frequency bin, `fftSize / 2` bins) into one shared array. **Sensitivity** multiplies it (clamped to 255) before any mode draws.
 - **Smoothing** is the analyser's `smoothingTimeConstant` (how much of the previous frame is blended in); **Detail** is `fftSize`.
 - The level meter shows the mean of the frame's bins (doubled, so quiet music still moves it). The "no sound" warning appears when the signal stays near silence (max bin < 25, mean < 5) for 2 seconds, starting 3 seconds after the start.

@@ -5,6 +5,7 @@ import { renderDocs } from '../../shared/docs';
 import { FractalRenderer } from './viz/fractal-renderer';
 import { ParticleSystem } from './viz/particles';
 import { Landscape } from './viz/landscape';
+import { EffectsChain, type EffectSettings } from './viz/effects';
 import { applyGain, schemeColor, type ColorScheme } from './viz/colors';
 import { BeatDetector, PeakHold, logBands } from './viz/analysis';
 import { formatElapsed, pickRecordingMimeType, recordingFileName } from './viz/recording';
@@ -80,6 +81,20 @@ document.addEventListener("DOMContentLoaded", () => {
     fftSize = Number(fftSizeSelect.value);
     if (analyser) analyser.fftSize = fftSize;
   });
+
+  // Effects apply to audio files only (the microphone is never played back, so echo/reverb would be invisible noise).
+  const effectInputs = ['bass', 'treble', 'echo', 'reverb'] as const;
+  const effectSettings: EffectSettings = { bass: 0, treble: 0, echo: 0, reverb: 0 };
+  let effectsChain: EffectsChain | null = null;
+  for (const name of effectInputs) {
+    const input = document.getElementById(name) as HTMLInputElement;
+    const output = document.getElementById(`${name}Value`) as HTMLOutputElement;
+    input.addEventListener('input', () => {
+      effectSettings[name] = Number(input.value);
+      output.textContent = name === 'bass' || name === 'treble' ? `${input.value} dB` : `${Math.round(Number(input.value) * 100)}%`;
+      effectsChain?.apply(effectSettings);
+    });
+  }
 
   const presetList = document.getElementById("presetList") as HTMLSelectElement;
   const savePresetButton = document.getElementById("savePreset") as HTMLButtonElement;
@@ -452,6 +467,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function releaseSources() {
     stopRecording();
+    effectsChain = null;
     if (currentStream) {
       currentStream.getTracks().forEach(track => track.stop());
       currentStream = null;
@@ -492,7 +508,10 @@ document.addEventListener("DOMContentLoaded", () => {
     audioPlayer.hidden = false;
     // The player's own controls drive playback; the analyser taps the element and passes sound on to the speakers.
     const source = audioContext.createMediaElementSource(audioPlayer);
-    source.connect(analyser);
+    effectsChain = new EffectsChain(audioContext);
+    effectsChain.apply(effectSettings);
+    source.connect(effectsChain.input);
+    effectsChain.output.connect(analyser);
     analyser.connect(audioContext.destination);
 
     try {
