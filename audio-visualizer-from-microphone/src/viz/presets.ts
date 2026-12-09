@@ -1,6 +1,6 @@
 import { COLOR_SCHEMES, type ColorScheme } from './colors';
 
-export type Mode = 'bars' | 'waves' | 'circles' | 'fractal' | 'spectrum' | 'beat' | 'particles';
+export type Mode = 'bars' | 'waves' | 'circles' | 'fractal' | 'spectrum' | 'beat' | 'particles' | 'landscape';
 
 export interface Settings {
   colorScheme: ColorScheme;
@@ -16,41 +16,41 @@ export const BUILT_IN_PRESETS: Record<string, Settings> = {
     gain: 1,
     smoothing: 0.8,
     fftSize: 256,
-    modes: { bars: true, waves: false, circles: false, fractal: false, spectrum: false, beat: false, particles: false },
+    modes: { bars: true, waves: false, circles: false, fractal: false, spectrum: false, beat: false, particles: false, landscape: false },
   },
   'Calm ocean': {
     colorScheme: 'ocean',
     gain: 1.5,
     smoothing: 0.9,
     fftSize: 128,
-    modes: { bars: false, waves: true, circles: true, fractal: false, spectrum: false, beat: false, particles: false },
+    modes: { bars: false, waves: true, circles: true, fractal: false, spectrum: false, beat: false, particles: false, landscape: false },
   },
   'Fire dance': {
     colorScheme: 'fire',
     gain: 2,
     smoothing: 0.5,
     fftSize: 256,
-    modes: { bars: true, waves: false, circles: false, fractal: true, spectrum: false, beat: false, particles: false },
+    modes: { bars: true, waves: false, circles: false, fractal: true, spectrum: false, beat: false, particles: false, landscape: false },
   },
   'Beat pulse': {
     colorScheme: 'fire',
     gain: 1.5,
     smoothing: 0.5,
     fftSize: 256,
-    modes: { bars: false, waves: false, circles: false, fractal: false, spectrum: true, beat: true, particles: false },
+    modes: { bars: false, waves: false, circles: false, fractal: false, spectrum: true, beat: true, particles: false, landscape: false },
   },
   'Mono scope': {
     colorScheme: 'mono',
     gain: 1,
     smoothing: 0.3,
     fftSize: 512,
-    modes: { bars: false, waves: true, circles: false, fractal: false, spectrum: false, beat: false, particles: false },
+    modes: { bars: false, waves: true, circles: false, fractal: false, spectrum: false, beat: false, particles: false, landscape: false },
   },
 };
 
 const STORAGE_KEY = 'audio-visualizer-presets';
 const FFT_SIZES = [64, 128, 256, 512];
-const MODES: Mode[] = ['bars', 'waves', 'circles', 'fractal', 'spectrum', 'beat', 'particles'];
+const MODES: Mode[] = ['bars', 'waves', 'circles', 'fractal', 'spectrum', 'beat', 'particles', 'landscape'];
 
 const inRange = (value: unknown, min: number, max: number): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;

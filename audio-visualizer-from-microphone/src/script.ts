@@ -4,6 +4,7 @@ import readme from '../README.md?raw';
 import { renderDocs } from '../../shared/docs';
 import { FractalVisualizer } from './viz/fractal';
 import { ParticleSystem } from './viz/particles';
+import { Landscape } from './viz/landscape';
 import { applyGain, schemeColor, type ColorScheme } from './viz/colors';
 import { BeatDetector, PeakHold, logBands } from './viz/analysis';
 import { formatElapsed, pickRecordingMimeType, recordingFileName } from './viz/recording';
@@ -16,7 +17,7 @@ interface Window {
   webkitAudioContext: typeof AudioContext;
 }
 
-type VisualizationMode = 'bars' | 'waves' | 'circles' | 'fractal' | 'spectrum' | 'beat' | 'particles';
+type VisualizationMode = 'bars' | 'waves' | 'circles' | 'fractal' | 'spectrum' | 'beat' | 'particles' | 'landscape';
 interface VisualizationStates {
   [key: string]: boolean;
 }
@@ -91,7 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
       gain,
       smoothing,
       fftSize,
-      modes: { bars: false, waves: false, circles: false, fractal: false, spectrum: false, beat: false, particles: false, ...activeVisualizations },
+      modes: { bars: false, waves: false, circles: false, fractal: false, spectrum: false, beat: false, particles: false, landscape: false, ...activeVisualizations },
     };
   }
 
@@ -240,7 +241,8 @@ document.addEventListener("DOMContentLoaded", () => {
     fractal: false,
     spectrum: false,
     beat: false,
-    particles: false
+    particles: false,
+    landscape: false
   };
   let isRunning = false;
 
@@ -249,6 +251,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const fractalViz = new FractalVisualizer();
   const particles = new ParticleSystem();
+  const landscape = new Landscape();
+  const landscapeButton = document.querySelector('[data-mode=landscape]') as HTMLButtonElement;
+  if (!landscape.supported) {
+    landscapeButton.disabled = true;
+    landscapeButton.title = 'WebGL is not available in this browser';
+  }
   const beatDetector = new BeatDetector();
   const peakHold = new PeakHold();
   let beatFlash = 0;
@@ -366,6 +374,7 @@ document.addEventListener("DOMContentLoaded", () => {
     startTime = Date.now();
     beatDetector.reset();
     particles.clear();
+    landscape.reset();
 
     // Check for HTTPS
     if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') {
@@ -464,6 +473,7 @@ document.addEventListener("DOMContentLoaded", () => {
     startTime = Date.now();
     beatDetector.reset();
     particles.clear();
+    landscape.reset();
     microphoneInfo.textContent = `Loading ${file.name}...`;
     startButton.disabled = true;
 
@@ -510,6 +520,7 @@ document.addEventListener("DOMContentLoaded", () => {
     stopRecording();
     beatDetector.reset();
     particles.clear();
+    landscape.reset();
     microphoneInfo.textContent = "Starting microphone...";
     startButton.disabled = true;
     if (currentStream) {
@@ -612,6 +623,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // Draw each active visualization
+    if (activeVisualizations.landscape) landscape.draw(ctx, dataArray, colorScheme);
     if (activeVisualizations.fractal) fractalViz.draw(ctx, dataArray);
     if (activeVisualizations.bars) drawBars(dataArray);
     if (activeVisualizations.waves) drawWaves(dataArray);

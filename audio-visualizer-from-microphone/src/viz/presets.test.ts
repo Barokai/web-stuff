@@ -27,9 +27,9 @@ describe('presets', () => {
   });
 
   it('treats modes missing from an older saved preset as off', () => {
-    const { spectrum, beat, particles, ...old } = BUILT_IN_PRESETS.Default.modes;
+    const { spectrum, beat, particles, landscape, ...old } = BUILT_IN_PRESETS.Default.modes;
     const parsed = parseSettings({ ...BUILT_IN_PRESETS.Default, modes: old });
-    expect(parsed?.modes).toEqual({ ...old, spectrum: false, beat: false, particles: false });
+    expect(parsed?.modes).toEqual({ ...old, spectrum: false, beat: false, particles: false, landscape: false });
   });
 
   it.each([
