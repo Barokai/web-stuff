@@ -11,6 +11,7 @@ import { BeatDetector, PeakHold, logBands } from './viz/analysis';
 import { formatElapsed, pickRecordingMimeType, recordingFileName } from './viz/recording';
 import { classifyGesture, cycle, isDoubleTap, type Point } from './viz/gestures';
 import { loadSavedMicrophone, microphoneOptions, preferredDevice, saveMicrophone } from './viz/microphones';
+import { audioHint, microphoneLostMessage, resumeOnGesture } from './viz/recovery';
 import { audioLevel, describeAudioError } from './viz/feedback';
 import { BUILT_IN_PRESETS, cleanPresetName, loadUserPresets, saveUserPresets, type Settings } from './viz/presets';
 
@@ -451,8 +452,18 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Keep the list current when devices are plugged in or removed.
-  navigator.mediaDevices?.addEventListener?.("devicechange", () => {
+  navigator.mediaDevices?.addEventListener?.("devicechange", async () => {
     if (microphoneSelector.classList.contains("visible")) updateMicrophoneList();
+    // Reconnect automatically when the microphone that was lost comes back.
+    if (lostDeviceId && !isRunning) {
+      try {
+        const options = microphoneOptions(await navigator.mediaDevices.enumerateDevices());
+        const returned = preferredDevice(lostDeviceId, options);
+        if (returned) startVisualization(returned);
+      } catch (err) {
+        console.error('Error checking for the returned microphone:', err);
+      }
+    }
   });
 
   fileButton.addEventListener("click", () => audioFile.click());
@@ -467,6 +478,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function releaseSources() {
     stopRecording();
+    stopResumeListeners?.();
+    stopResumeListeners = undefined;
+    audioHintElement.hidden = true;
     effectsChain = null;
     if (currentStream) {
       currentStream.getTracks().forEach(track => track.stop());
@@ -493,7 +507,9 @@ document.addEventListener("DOMContentLoaded", () => {
     microphoneInfo.textContent = `Loading ${file.name}...`;
     startButton.disabled = true;
 
+    lostDeviceId = undefined;
     audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    keepAudioRunning(audioContext);
     analyser = audioContext.createAnalyser();
     configureAnalyser(analyser);
     attachRecordingTap();
@@ -533,7 +549,40 @@ document.addEventListener("DOMContentLoaded", () => {
     visualize(new Uint8Array(analyser.frequencyBinCount), ++loopId);
   }
 
+  const audioHintElement = document.getElementById("audioHint") as HTMLDivElement;
+  let stopResumeListeners: (() => void) | undefined;
+  let lostDeviceId: string | undefined;
+
+  /** Shows a hint while the browser keeps the context suspended (autoplay policy, iOS interruptions) and resumes it on interaction. */
+  function keepAudioRunning(context: AudioContext) {
+    stopResumeListeners?.();
+    const update = () => {
+      if (context !== audioContext) return; // a replaced context must not touch the hint
+      const hint = audioHint(context.state);
+      audioHintElement.hidden = hint === null;
+      audioHintElement.textContent = hint ?? "";
+    };
+    context.onstatechange = update;
+    if (context.state !== "running") {
+      context.resume().catch(() => {});
+      stopResumeListeners = resumeOnGesture(context, document);
+    }
+    update();
+  }
+
+  /** The microphone vanished while running: stop cleanly, say so, and reconnect when it returns. */
+  function handleMicrophoneLost(label: string, deviceId: string | undefined) {
+    if (!isRunning) return;
+    lostDeviceId = deviceId;
+    stopVisualization();
+    microphoneInfo.textContent = microphoneLostMessage(label);
+    updateMicrophoneList();
+    microphoneSelector.classList.add("visible");
+    changeMicButton.setAttribute("aria-expanded", "true");
+  }
+
   function startVisualization(deviceId?: string) {
+    lostDeviceId = undefined;
     audioPlayer.pause();
     audioPlayer.hidden = true;
     stopRecording();
@@ -548,6 +597,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     audioContext = new (window.AudioContext ||
       (window as any).webkitAudioContext)();
+    keepAudioRunning(audioContext);
     analyser = audioContext.createAnalyser();
     configureAnalyser(analyser);
     attachRecordingTap();
@@ -568,6 +618,9 @@ document.addEventListener("DOMContentLoaded", () => {
         // Get the audio track
         const audioTrack = stream.getAudioTracks()[0];
         console.log('Audio track:', audioTrack);
+        audioTrack.addEventListener('ended', () => {
+          if (currentStream === stream) handleMicrophoneLost(audioTrack.label, audioTrack.getSettings().deviceId);
+        });
 
         try {
           // Wait for devices to be enumerated

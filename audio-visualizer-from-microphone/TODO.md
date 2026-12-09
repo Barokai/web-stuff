@@ -21,7 +21,7 @@
 - [ ] Performance profiling
 - [x] Web Worker support (fractal mode)
 - [x] Service Worker for offline support
-- [ ] Better error recovery
+- [x] Better error recovery
 
 ## UI/UX Improvements
 - [x] Mobile-friendly controls

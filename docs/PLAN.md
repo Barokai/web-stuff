@@ -17,13 +17,13 @@ The CIDR calculator is the tool people use for practical work, and subnetting is
 Pure BigInt logic in `network-tools/src/lib/`, tested with Vitest. May be delivered as two or three PRs (split and
 compare first, merge and export after).
 
-## 2. Audio visualizer: recovery from mid-run failures (next)
+## 2. Audio visualizer: recovery from mid-run failures (done, v2.15.0)
 
 - Microphone unplugged while running: react to the track's `ended` event with a clear message and a way to continue.
 - `AudioContext` created in the `suspended` state (iOS and others): resume on the user's gesture.
 - Decision logic as small pure functions with tests; the hardware cases need a manual check.
 
-## 3. Camera utils: brightness/contrast and recording with filters
+## 3. Camera utils: brightness/contrast and recording with filters (next)
 
 Lower priority, a feature gain rather than a gap. Brightness/contrast controls and recording the filtered video (reusing
 the audio visualizer's `recording.ts` helpers).

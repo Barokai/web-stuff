@@ -224,3 +224,15 @@ body {
   cursor: pointer;
   font-size: 0.9rem;
 }
+
+.hint {
+  background: rgba(255, 235, 59, 0.12);
+  border-left: 4px solid #ffeb3b;
+  padding: 12px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+}
+
+.hint[hidden] {
+  display: none;
+}
