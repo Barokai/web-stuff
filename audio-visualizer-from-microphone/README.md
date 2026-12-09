@@ -24,6 +24,7 @@ An interactive audio visualizer that visualizes microphone input or a local audi
 - Mobile-friendly layout with larger touch targets, touch gestures and keyboard shortcuts; toggle state, panels and the canvas are exposed to assistive technology
 - Audio level monitoring
 - Particle mode: sound-reactive bursts rising from the bottom
+- 3D mode: a WebGL landscape of recent spectra
 - Multiple visualization combinations
 
 ## Technologies
@@ -81,6 +82,7 @@ audio file (<audio>) ──────┘   / MediaElementSource      │
 - **Fractal**: a Julia set rendered per pixel. Bass modulates zoom and the Julia constant, mids the iteration count, treble the color rotation. It is the most CPU-heavy mode (per-pixel work on the main thread).
 - **Spectrum**: bins are grouped into log-spaced bands (`logBands`, band edges grow exponentially so bass gets as much room as treble, like human hearing), drawn as bars with slowly falling peak-hold caps (`PeakHold`).
 - **Particles**: a `ParticleSystem` samples up to 32 regions of the spectrum; regions above ~35% level emit particles from the bottom edge, louder ones emit more, faster and larger. Particles arc under slight gravity and fade out (capped at 600), colored by their frequency position.
+- **3D**: a slowly swaying wireframe landscape of the last 40 spectra (64 columns each, newest in front), rendered with WebGL (`Landscape`, small `mat4` helpers) into an offscreen canvas that is then drawn onto the main canvas, so recording and fullscreen work unchanged. Height and color follow the level and the color scheme. The button is disabled when WebGL is unavailable.
 - **Beat**: an energy-based detector (`BeatDetector`). The average of the lowest eighth of the bins is compared with its average over the last ~45 frames; a spike 1.35x above it (and above an absolute floor, at least 280 ms after the previous beat) is a beat, which flashes the display. The tempo is the median of the last beat intervals, folded into 70-180 BPM. It is a heuristic: it works well for steady, bass-driven music and poorly for quiet or beatless audio.
 
 Pure logic (colors, bands, beat detection, presets, recording names, gestures, microphone list) lives in `src/viz/*.ts` with unit tests; `src/script.ts` only wires it to the DOM.
@@ -117,7 +119,7 @@ bun run watch
 - JavaScript enabled
 - HTTPS required (except on localhost)
 - Microphone permissions
-- Canvas 2D (no WebGL needed)
+- Canvas 2D (WebGL is only needed for the optional 3D mode)
 - Optional: `MediaRecorder` for recording, service workers for offline use
 
 ## Security Notes

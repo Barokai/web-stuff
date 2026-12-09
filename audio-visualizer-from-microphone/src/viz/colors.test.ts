@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyGain, schemeColor } from './colors';
+import { applyGain, schemeColor, schemeRgb } from './colors';
 
 describe('schemeColor', () => {
   it('clamps the position to 0..1', () => {
@@ -25,5 +25,16 @@ describe('applyGain', () => {
     const data = Uint8Array.from([1, 2, 3]);
     applyGain(data, 1);
     expect([...data]).toEqual([1, 2, 3]);
+  });
+});
+
+describe('schemeRgb', () => {
+  it('converts the scheme colors to 0..1 RGB', () => {
+    const [r, g, b] = schemeRgb('spectrum', 0); // hsl(0, 100%, 50%) = red
+    expect([r, g, b].map(v => Math.round(v * 100) / 100)).toEqual([1, 0, 0]);
+    const grey = schemeRgb('mono', 0); // hsl(0, 0%, 30%)
+    expect(grey[0]).toBeCloseTo(0.3);
+    expect(grey[1]).toBeCloseTo(0.3);
+    expect(grey[2]).toBeCloseTo(0.3);
   });
 });
