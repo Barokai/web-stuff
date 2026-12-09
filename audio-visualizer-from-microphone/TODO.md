@@ -6,7 +6,7 @@
   - [x] Particle systems
   - [x] Spectrum analyzer
   - [x] Beat detection visualization
-- [ ] Audio effects processing
+- [x] Audio effects processing
 - [x] Recording capability
 - [x] Visualization presets
 - [x] Custom color schemes
