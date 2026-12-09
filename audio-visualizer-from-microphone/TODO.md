@@ -3,7 +3,7 @@
 ## Features
 - [ ] Add more visualization modes:
   - [ ] 3D visualizations using WebGL
-  - [ ] Particle systems
+  - [x] Particle systems
   - [x] Spectrum analyzer
   - [x] Beat detection visualization
 - [ ] Audio effects processing

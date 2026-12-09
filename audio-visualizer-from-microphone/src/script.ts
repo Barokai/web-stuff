@@ -3,6 +3,7 @@ import { registerServiceWorker } from '../../shared/pwa';
 import readme from '../README.md?raw';
 import { renderDocs } from '../../shared/docs';
 import { FractalVisualizer } from './viz/fractal';
+import { ParticleSystem } from './viz/particles';
 import { applyGain, schemeColor, type ColorScheme } from './viz/colors';
 import { BeatDetector, PeakHold, logBands } from './viz/analysis';
 import { formatElapsed, pickRecordingMimeType, recordingFileName } from './viz/recording';
@@ -15,7 +16,7 @@ interface Window {
   webkitAudioContext: typeof AudioContext;
 }
 
-type VisualizationMode = 'bars' | 'waves' | 'circles' | 'fractal' | 'spectrum' | 'beat';
+type VisualizationMode = 'bars' | 'waves' | 'circles' | 'fractal' | 'spectrum' | 'beat' | 'particles';
 interface VisualizationStates {
   [key: string]: boolean;
 }
@@ -90,7 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
       gain,
       smoothing,
       fftSize,
-      modes: { bars: false, waves: false, circles: false, fractal: false, spectrum: false, beat: false, ...activeVisualizations },
+      modes: { bars: false, waves: false, circles: false, fractal: false, spectrum: false, beat: false, particles: false, ...activeVisualizations },
     };
   }
 
@@ -238,7 +239,8 @@ document.addEventListener("DOMContentLoaded", () => {
     circles: false,
     fractal: false,
     spectrum: false,
-    beat: false
+    beat: false,
+    particles: false
   };
   let isRunning = false;
 
@@ -246,6 +248,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const visualizationToggles = document.querySelectorAll('.visualization-toggle') as NodeListOf<HTMLButtonElement>;
 
   const fractalViz = new FractalVisualizer();
+  const particles = new ParticleSystem();
   const beatDetector = new BeatDetector();
   const peakHold = new PeakHold();
   let beatFlash = 0;
@@ -362,6 +365,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     startTime = Date.now();
     beatDetector.reset();
+    particles.clear();
 
     // Check for HTTPS
     if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') {
@@ -459,6 +463,7 @@ document.addEventListener("DOMContentLoaded", () => {
     releaseSources();
     startTime = Date.now();
     beatDetector.reset();
+    particles.clear();
     microphoneInfo.textContent = `Loading ${file.name}...`;
     startButton.disabled = true;
 
@@ -504,6 +509,7 @@ document.addEventListener("DOMContentLoaded", () => {
     audioPlayer.hidden = true;
     stopRecording();
     beatDetector.reset();
+    particles.clear();
     microphoneInfo.textContent = "Starting microphone...";
     startButton.disabled = true;
     if (currentStream) {
@@ -612,6 +618,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (activeVisualizations.circles) drawCircles(dataArray);
     if (activeVisualizations.spectrum) drawSpectrum(dataArray);
     if (activeVisualizations.beat) drawBeat(dataArray);
+    if (activeVisualizations.particles) drawParticles(dataArray);
 
     // Calculate volumes for warning system
     let maxVolume = 0;
@@ -655,6 +662,16 @@ document.addEventListener("DOMContentLoaded", () => {
       ctx.fillRect(x, canvas.height - barHeight / 2, barWidth, barHeight / 2);
 
       x += barWidth + 1;
+    }
+  }
+
+  function drawParticles(dataArray: Uint8Array) {
+    particles.update(dataArray, canvas.width, canvas.height);
+    for (const p of particles.particles) {
+      ctx.fillStyle = schemeColor(colorScheme, p.hue, p.life);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, 2 * Math.PI);
+      ctx.fill();
     }
   }
 
