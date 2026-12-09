@@ -48,6 +48,7 @@ build/service-worker.ts           generates dist/sw.js (precache of the whole bu
 public/                           web app manifest and icons, copied to dist/ as is
 scripts/make-icons.mjs            regenerates the PNG icons
 vite.config.ts                    lists every page as a build input
+CONTRIBUTING.md                   short contributor guide (points to AGENTS.md)
 ```
 
 ### Adding a tool

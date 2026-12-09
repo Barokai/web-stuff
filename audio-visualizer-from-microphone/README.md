@@ -55,6 +55,53 @@ An interactive audio visualizer that visualizes microphone input or a local audi
 - **Microphone Selection**: Choose input device. The list hides duplicate system aliases, preselects the active device, updates when devices are plugged in or removed, and closes after a choice. The choice is remembered and used on the next start if the device is still there
 - **Play Audio File**: Pick an audio file to visualize instead of the microphone (pick the microphone again to switch back)
 
+## How it works
+
+### Audio pipeline
+
+```
+microphone (getUserMedia) ─┐
+                           ├─► MediaStreamSource ─► AnalyserNode ─► (no output to speakers)
+audio file (<audio>) ──────┘   / MediaElementSource      │
+                                                         └─► MediaStreamDestination ─► MediaRecorder
+```
+
+- The microphone stream (or the `<audio>` element playing a chosen file) feeds an `AnalyserNode`. A file is also routed to the speakers; the microphone never is, to avoid feedback.
+- Every animation frame (`requestAnimationFrame`) the page reads `getByteFrequencyData` (0-255 per frequency bin, `fftSize / 2` bins) into one shared array. **Sensitivity** multiplies it (clamped to 255) before any mode draws.
+- **Smoothing** is the analyser's `smoothingTimeConstant` (how much of the previous frame is blended in); **Detail** is `fftSize`.
+- The level meter shows the mean of the frame's bins (doubled, so quiet music still moves it). The "no sound" warning appears when the signal stays near silence (max bin < 25, mean < 5) for 2 seconds, starting 3 seconds after the start.
+- Recording mixes the canvas stream (`captureStream(30)`) with the audio from a `MediaStreamDestination` into a `MediaRecorder`; nothing leaves the browser.
+
+### Visualization modes
+
+- **Bars**: one bar per bin, height proportional to its value, colored by height.
+- **Waves**: the frequency values drawn as one connected line across the canvas.
+- **Circles**: one concentric circle per bin, its radius proportional to the bin's value.
+- **Fractal**: a Julia set rendered per pixel. Bass modulates zoom and the Julia constant, mids the iteration count, treble the color rotation. It is the most CPU-heavy mode (per-pixel work on the main thread).
+- **Spectrum**: bins are grouped into log-spaced bands (`logBands`, band edges grow exponentially so bass gets as much room as treble, like human hearing), drawn as bars with slowly falling peak-hold caps (`PeakHold`).
+- **Beat**: an energy-based detector (`BeatDetector`). The average of the lowest eighth of the bins is compared with its average over the last ~45 frames; a spike 1.35x above it (and above an absolute floor, at least 280 ms after the previous beat) is a beat, which flashes the display. The tempo is the median of the last beat intervals, folded into 70-180 BPM. It is a heuristic: it works well for steady, bass-driven music and poorly for quiet or beatless audio.
+
+Pure logic (colors, bands, beat detection, presets, recording names, gestures, microphone list) lives in `src/viz/*.ts` with unit tests; `src/script.ts` only wires it to the DOM.
+
+### Performance tips
+
+- Lower **Detail** (fewer bins) and disable the **Fractal** mode first on slow devices; every enabled mode is drawn each frame.
+- A smaller canvas is cheaper: the fractal cost grows with the pixel count, so avoid fullscreen on high-resolution screens when it stutters.
+- Recording adds encoding work; stop it if frames drop.
+
+## Browser compatibility
+
+Based on the APIs used (not an exhaustive test matrix; see MDN for exact versions):
+
+| Feature | Chrome / Edge | Firefox | Safari |
+| --- | --- | --- | --- |
+| Visualization, microphone, file playback (Web Audio, getUserMedia) | yes | yes | yes (`webkitAudioContext` fallback for old versions) |
+| Recording (`MediaRecorder` + `canvas.captureStream`) | yes (WebM) | yes (WebM) | newer versions only (MP4); button is disabled when unsupported |
+| Fullscreen API | yes | yes | desktop yes; iPhone uses the CSS fullscreen fallback |
+| Offline / install (service worker) | yes | yes (no install prompt on desktop) | yes (add to Home Screen) |
+
+Microphone access needs HTTPS or `localhost`.
+
 ## Setup
 
 ```bash
@@ -68,7 +115,8 @@ bun run watch
 - JavaScript enabled
 - HTTPS required (except on localhost)
 - Microphone permissions
-- WebGL support recommended
+- Canvas 2D (no WebGL needed)
+- Optional: `MediaRecorder` for recording, service workers for offline use
 
 ## Security Notes
 
