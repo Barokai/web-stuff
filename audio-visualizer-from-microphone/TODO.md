@@ -35,8 +35,8 @@
 
 ## Documentation
 - [ ] API documentation
-- [ ] Performance optimization guide
-- [ ] Contributing guidelines
-- [ ] Browser compatibility chart
-- [ ] Audio processing explanation
-- [ ] Visualization algorithm details
+- [x] Performance optimization guide
+- [x] Contributing guidelines
+- [x] Browser compatibility chart
+- [x] Audio processing explanation
+- [x] Visualization algorithm details
