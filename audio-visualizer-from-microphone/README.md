@@ -21,6 +21,7 @@ An interactive audio visualizer that visualizes microphone input or a local audi
 - Clear status and error messages (starting/loading states; denied, missing or busy microphone; unplayable files), announced to screen readers
 - Recording: save the canvas together with the audio as a WebM (or MP4) video, entirely in the browser
 - Fullscreen mode (with a CSS fallback where the Fullscreen API is missing, e.g. iPhone)
+- Recovers from failures: if the microphone is unplugged while running, the visualizer stops with a clear message and reconnects by itself when the device returns; if the browser keeps audio paused (autoplay policy, iOS interruptions), a hint appears and any click or tap resumes it
 - Mobile-friendly layout with larger touch targets, touch gestures and keyboard shortcuts; toggle state, panels and the canvas are exposed to assistive technology
 - Audio level monitoring
 - Particle mode: sound-reactive bursts rising from the bottom
