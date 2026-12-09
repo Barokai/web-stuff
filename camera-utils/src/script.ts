@@ -3,6 +3,7 @@ import { registerServiceWorker } from '../../shared/pwa';
 import readme from '../README.md?raw';
 import { renderDocs } from '../../shared/docs';
 import { ImageProcessor } from './lib/image-processor';
+import { isFilterName, renderFiltered, type FilterName } from './lib/filters';
 
 document.addEventListener('DOMContentLoaded', () => {
   const video = document.getElementById('camera') as HTMLVideoElement;
@@ -19,7 +20,13 @@ document.addEventListener('DOMContentLoaded', () => {
   let isPhotoCaptured = false;
 
   const processor = new ImageProcessor();
-  let currentFilter = 'none';
+  let currentFilter: FilterName = 'none';
+  const brightnessInput = document.getElementById('brightness') as HTMLInputElement;
+  const contrastInput = document.getElementById('contrast') as HTMLInputElement;
+  const brightnessValue = document.getElementById('brightnessValue') as HTMLOutputElement;
+  const contrastValue = document.getElementById('contrastValue') as HTMLOutputElement;
+  const resetAdjustBtn = document.getElementById('resetAdjust') as HTMLButtonElement;
+  const adjustments = () => ({ brightness: Number(brightnessInput.value), contrast: Number(contrastInput.value) });
   let stream: MediaStream | null = null;
 
   async function updateCameraList() {
@@ -124,72 +131,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function applyFilter() {
     if (!lastCapturedImage) return;
-
-    // Reset canvas with original image
-    canvas.width = lastCapturedImage.width;
-    canvas.height = lastCapturedImage.height;
-    ctx.putImageData(lastCapturedImage, 0, 0);
-
-    // Get fresh image data for filtering
-    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-
-    switch (currentFilter) {
-      case 'invert':
-        processor.invertColors(imageData);
-        break;
-      case 'grayscale':
-        processor.grayscale(imageData);
-        break;
-      case 'ascii':
-        processor.toAscii(imageData, canvas);
-        return; // ASCII filter handles its own drawing
-      case 'sepia':
-        processor.sepia(imageData);
-        break;
-      case 'pixelate':
-        processor.pixelate(imageData);
-        break;
-      case 'edges':
-        processor.edgeDetection(imageData);
-        break;
-      default:
-        // No filter
-        break;
-    }
-
-    ctx.putImageData(imageData, 0, 0);
+    renderFiltered(processor, currentFilter, lastCapturedImage, canvas, adjustments());
   }
 
   function downloadPhoto() {
     if (!lastCapturedImage) return;
 
-    // Apply current filter to a fresh copy for download
+    // Same rendering as the preview, on an offscreen canvas.
     const downloadCanvas = document.createElement('canvas');
-    downloadCanvas.width = lastCapturedImage.width;
-    downloadCanvas.height = lastCapturedImage.height;
-    const downloadCtx = downloadCanvas.getContext('2d')!;
-
-    // Start with original image
-    downloadCtx.putImageData(lastCapturedImage, 0, 0);
-
-    // Apply current filter
-    const downloadImageData = downloadCtx.getImageData(0, 0, downloadCanvas.width, downloadCanvas.height);
-    switch (currentFilter) {
-      case 'invert':
-        processor.invertColors(downloadImageData);
-        downloadCtx.putImageData(downloadImageData, 0, 0);
-        break;
-      case 'grayscale':
-        processor.grayscale(downloadImageData);
-        downloadCtx.putImageData(downloadImageData, 0, 0);
-        break;
-      case 'ascii':
-        processor.toAscii(downloadImageData, downloadCanvas);
-        break;
-      default:
-        // No filter - use original
-        break;
-    }
+    renderFiltered(processor, currentFilter, lastCapturedImage, downloadCanvas, adjustments());
 
     const link = document.createElement('a');
     link.download = `photo-${currentFilter}-${new Date().toISOString()}.png`;
@@ -197,12 +147,32 @@ document.addEventListener('DOMContentLoaded', () => {
     link.click();
   }
 
+  function updateAdjustLabels() {
+    brightnessValue.textContent = brightnessInput.value;
+    contrastValue.textContent = contrastInput.value;
+    resetAdjustBtn.disabled = brightnessInput.value === '0' && contrastInput.value === '0';
+  }
+
+  [brightnessInput, contrastInput].forEach(input =>
+    input.addEventListener('input', () => {
+      updateAdjustLabels();
+      if (isPhotoCaptured) applyFilter();
+    }),
+  );
+  resetAdjustBtn.addEventListener('click', () => {
+    brightnessInput.value = '0';
+    contrastInput.value = '0';
+    updateAdjustLabels();
+    if (isPhotoCaptured) applyFilter();
+  });
+  updateAdjustLabels();
+
   captureBtn.addEventListener('click', capturePhoto);
   downloadBtn.addEventListener('click', downloadPhoto);
 
   filterButtons.forEach(btn => {
     btn.addEventListener('click', () => {
-      currentFilter = btn.dataset.filter || 'none';
+      currentFilter = isFilterName(btn.dataset.filter) ? btn.dataset.filter : 'none';
       filterButtons.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       if (isPhotoCaptured && lastCapturedImage) {

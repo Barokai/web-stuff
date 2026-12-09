@@ -1,6 +1,23 @@
 export class ImageProcessor {
   private readonly asciiChars = '@%#*+=-:. ';
 
+  /**
+   * Brightness and contrast, both -100..100 (0 = unchanged). Contrast scales the distance from mid-grey,
+   * brightness shifts all channels; results are clamped to 0..255 by the pixel array.
+   */
+  adjust(imageData: ImageData, brightness: number, contrast: number) {
+    if (brightness === 0 && contrast === 0) return;
+    const c = Math.max(-100, Math.min(100, contrast)) * 2.55;
+    const factor = (259 * (c + 255)) / (255 * (259 - c));
+    const shift = Math.max(-100, Math.min(100, brightness)) * 2.55;
+    const data = imageData.data;
+    for (let i = 0; i < data.length; i += 4) {
+      data[i] = factor * (data[i] - 128) + 128 + shift;
+      data[i + 1] = factor * (data[i + 1] - 128) + 128 + shift;
+      data[i + 2] = factor * (data[i + 2] - 128) + 128 + shift;
+    }
+  }
+
   invertColors(imageData: ImageData) {
     const data = imageData.data;
     for (let i = 0; i < data.length; i += 4) {
