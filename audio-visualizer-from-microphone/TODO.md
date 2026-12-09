@@ -26,7 +26,7 @@
 ## UI/UX Improvements
 - [x] Mobile-friendly controls
 - [x] Touch gesture support
-- [ ] Better microphone selection UI
+- [x] Better microphone selection UI
 - [x] Visual feedback for audio levels
 - [ ] Customizable layout
 - [x] Accessibility improvements

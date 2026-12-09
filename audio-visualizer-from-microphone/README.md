@@ -52,7 +52,7 @@ An interactive audio visualizer that visualizes microphone input or a local audi
 - **Visualization Toggles**: Enable/disable different visualizations
 - **Colors / Sensitivity / Smoothing / Detail**: Tune the look and responsiveness; changes apply immediately (the fractal mode keeps its own colors)
 - **Preset / Save as... / Delete**: Apply a built-in or saved look (colors, sensitivity, smoothing, detail and active modes); save the current settings under a name; delete a saved one. Changing any control switches the selection back to "Custom"
-- **Microphone Selection**: Choose input device
+- **Microphone Selection**: Choose input device. The list hides duplicate system aliases, preselects the active device, updates when devices are plugged in or removed, and closes after a choice. The choice is remembered and used on the next start if the device is still there
 - **Play Audio File**: Pick an audio file to visualize instead of the microphone (pick the microphone again to switch back)
 
 ## Setup
