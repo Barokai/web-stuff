@@ -7,6 +7,7 @@ import { applyGain, schemeColor, type ColorScheme } from './viz/colors';
 import { BeatDetector, PeakHold, logBands } from './viz/analysis';
 import { formatElapsed, pickRecordingMimeType, recordingFileName } from './viz/recording';
 import { classifyGesture, cycle, isDoubleTap, type Point } from './viz/gestures';
+import { loadSavedMicrophone, microphoneOptions, preferredDevice, saveMicrophone } from './viz/microphones';
 import { audioLevel, describeAudioError } from './viz/feedback';
 import { BUILT_IN_PRESETS, cleanPresetName, loadUserPresets, saveUserPresets, type Settings } from './viz/presets';
 
@@ -370,7 +371,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const hasPermission = await checkMicrophonePermission();
     if (hasPermission) {
-      startVisualization();
+      const options = microphoneOptions(await navigator.mediaDevices.enumerateDevices());
+      startVisualization(preferredDevice(loadSavedMicrophone(localStorage), options));
     }
   }
 
@@ -397,35 +399,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
   microphoneList.addEventListener("change", () => {
     if (microphoneList.value) {
+      saveMicrophone(localStorage, microphoneList.value);
+      microphoneSelector.classList.remove("visible");
+      changeMicButton.setAttribute("aria-expanded", "false");
       startVisualization(microphoneList.value);
     }
   });
 
   async function updateMicrophoneList() {
     try {
-      const devices = await navigator.mediaDevices.enumerateDevices();
-      const microphones = devices.filter(device => {
-        if (device.kind === 'audioinput') {
-          return true;
-        }
-        return false;
-      });
-
-      // Clear existing options except the first one
+      const options = microphoneOptions(await navigator.mediaDevices.enumerateDevices());
       while (microphoneList.options.length > 1) {
         microphoneList.options.remove(1);
       }
-
-      microphones.forEach(mic => {
-        const option = document.createElement('option');
-        option.value = mic.deviceId;
-        option.text = mic.label || `Microphone ${microphoneList.options.length}`;
-        microphoneList.appendChild(option);
-      });
+      options.forEach(mic => microphoneList.add(new Option(mic.label, mic.deviceId)));
+      const active = currentStream?.getAudioTracks()[0]?.getSettings().deviceId;
+      const selected = active ?? preferredDevice(loadSavedMicrophone(localStorage), options);
+      if (selected && options.some(o => o.deviceId === selected)) microphoneList.value = selected;
+      microphoneList.options[0].text = options.length ? "Select a microphone..." : "No microphones found";
     } catch (err) {
       console.error('Error listing microphones:', err);
     }
   }
+
+  // Keep the list current when devices are plugged in or removed.
+  navigator.mediaDevices?.addEventListener?.("devicechange", () => {
+    if (microphoneSelector.classList.contains("visible")) updateMicrophoneList();
+  });
 
   fileButton.addEventListener("click", () => audioFile.click());
 
