@@ -23,6 +23,7 @@ An interactive audio visualizer that visualizes microphone input or a local audi
 - Fullscreen mode (with a CSS fallback where the Fullscreen API is missing, e.g. iPhone)
 - Mobile-friendly layout with larger touch targets, touch gestures and keyboard shortcuts; toggle state, panels and the canvas are exposed to assistive technology
 - Audio level monitoring
+- Particle mode: sound-reactive bursts rising from the bottom
 - Multiple visualization combinations
 
 ## Technologies
@@ -79,6 +80,7 @@ audio file (<audio>) ──────┘   / MediaElementSource      │
 - **Circles**: one concentric circle per bin, its radius proportional to the bin's value.
 - **Fractal**: a Julia set rendered per pixel. Bass modulates zoom and the Julia constant, mids the iteration count, treble the color rotation. It is the most CPU-heavy mode (per-pixel work on the main thread).
 - **Spectrum**: bins are grouped into log-spaced bands (`logBands`, band edges grow exponentially so bass gets as much room as treble, like human hearing), drawn as bars with slowly falling peak-hold caps (`PeakHold`).
+- **Particles**: a `ParticleSystem` samples up to 32 regions of the spectrum; regions above ~35% level emit particles from the bottom edge, louder ones emit more, faster and larger. Particles arc under slight gravity and fade out (capped at 600), colored by their frequency position.
 - **Beat**: an energy-based detector (`BeatDetector`). The average of the lowest eighth of the bins is compared with its average over the last ~45 frames; a spike 1.35x above it (and above an absolute floor, at least 280 ms after the previous beat) is a beat, which flashes the display. The tempo is the median of the last beat intervals, folded into 70-180 BPM. It is a heuristic: it works well for steady, bass-driven music and poorly for quiet or beatless audio.
 
 Pure logic (colors, bands, beat detection, presets, recording names, gestures, microphone list) lives in `src/viz/*.ts` with unit tests; `src/script.ts` only wires it to the DOM.
