@@ -119,3 +119,30 @@ body {
     outline: 3px solid var(--success);
     outline-offset: 2px;
 }
+
+.list-input {
+    max-width: 100%;
+    font-family: monospace;
+    box-sizing: border-box;
+}
+
+.export-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.export-bar[hidden] {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 12px;
+    }
+
+    .text-input {
+        max-width: none;
+    }
+}

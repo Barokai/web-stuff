@@ -3,7 +3,10 @@ import { registerServiceWorker } from '../../shared/pwa';
 import readme from '../README.md?raw';
 import { renderDocs } from '../../shared/docs';
 import { NetworkCalculator, type NetworkInfo } from './lib/network';
-import { compareBlocks, describeRelation, splitBlock } from './lib/subnets';
+import { aggregateBlocks, compareBlocks, describeRelation, splitBlock } from './lib/subnets';
+import { explainCidr, parseList } from './lib/validation';
+import { blockRows, toCsv, toJson, toText } from './lib/export';
+import type { Block } from './lib/network';
 
 document.addEventListener('DOMContentLoaded', () => {
   const cidrInput = document.getElementById('cidrInput') as HTMLInputElement;
@@ -38,7 +41,13 @@ document.addEventListener('DOMContentLoaded', () => {
         checkBtn.click();
       }
     } catch (error) {
-      networkInfo.innerHTML = `<div class="info-item error">Invalid CIDR notation</div>`;
+      const message = explainCidr(cidrInput.value) ?? 'Invalid CIDR notation';
+      networkInfo.replaceChildren();
+      const item = document.createElement('div');
+      item.className = 'info-item error';
+      item.setAttribute('role', 'alert');
+      item.textContent = message;
+      networkInfo.append(item);
     }
   });
 
@@ -66,6 +75,46 @@ document.addEventListener('DOMContentLoaded', () => {
   const compareBtn = document.getElementById('compareBtn') as HTMLButtonElement;
   const compareResult = document.getElementById('compareResult') as HTMLDivElement;
 
+  /** Adds Copy / CSV / JSON buttons to `bar` for the blocks returned by `getBlocks`. */
+  function setupExport(bar: HTMLElement, getBlocks: () => Block[]) {
+    const status = document.createElement('span');
+    status.setAttribute('role', 'status');
+    const add = (label: string, action: () => void) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'button';
+      button.textContent = label;
+      button.addEventListener('click', action);
+      bar.append(button);
+    };
+    const download = (name: string, text: string, type: string) => {
+      const url = URL.createObjectURL(new Blob([text], { type }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = name;
+      link.click();
+      URL.revokeObjectURL(url);
+    };
+    add('Copy', async () => {
+      try {
+        await navigator.clipboard.writeText(toText(blockRows(calculator, getBlocks())));
+        status.textContent = 'Copied';
+      } catch {
+        status.textContent = 'Copying is not available here';
+      }
+    });
+    add('Download CSV', () => download('ranges.csv', toCsv(blockRows(calculator, getBlocks())), 'text/csv'));
+    add('Download JSON', () => download('ranges.json', toJson(blockRows(calculator, getBlocks())), 'application/json'));
+    bar.append(status);
+  }
+
+  let splitBlocks: Block[] = [];
+  let mergedBlocks: Block[] = [];
+  const splitExport = document.getElementById('splitExport') as HTMLDivElement;
+  const aggregateExport = document.getElementById('aggregateExport') as HTMLDivElement;
+  setupExport(splitExport, () => splitBlocks);
+  setupExport(aggregateExport, () => mergedBlocks);
+
   function showMessage(target: HTMLElement, text: string, kind: 'success' | 'error' | '') {
     target.className = `check-result ${kind}`.trim();
     target.textContent = text;
@@ -73,6 +122,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   splitBtn.addEventListener('click', () => {
     splitList.replaceChildren();
+    splitBlocks = [];
+    splitExport.hidden = true;
     try {
       const block = calculator.parseBlock(cidrInput.value);
       const subnets = splitBlock(block, Number(splitPrefix.value));
@@ -85,10 +136,46 @@ document.addEventListener('DOMContentLoaded', () => {
         item.append(range);
         splitList.append(item);
       }
+      splitBlocks = subnets;
+      splitExport.hidden = false;
       showMessage(splitResult, `${calculator.formatBlock(block)} split into ${subnets.length.toLocaleString()} subnet(s) of /${splitPrefix.value}`, 'success');
     } catch (error) {
-      showMessage(splitResult, error instanceof Error ? error.message : 'Invalid input', 'error');
+      const explained = explainCidr(cidrInput.value);
+      showMessage(splitResult, explained ?? (error instanceof Error ? error.message : 'Invalid input'), 'error');
     }
+  });
+
+  const aggregateInput = document.getElementById('aggregateInput') as HTMLTextAreaElement;
+  const aggregateBtn = document.getElementById('aggregateBtn') as HTMLButtonElement;
+  const aggregateResult = document.getElementById('aggregateResult') as HTMLDivElement;
+  const aggregateList = document.getElementById('aggregateList') as HTMLOListElement;
+
+  aggregateBtn.addEventListener('click', () => {
+    aggregateList.replaceChildren();
+    mergedBlocks = [];
+    aggregateExport.hidden = true;
+    const entries = parseList(aggregateInput.value);
+    if (entries.length === 0) {
+      showMessage(aggregateResult, 'Enter at least one range', 'error');
+      return;
+    }
+    const blocks: Block[] = [];
+    for (const entry of entries) {
+      try {
+        blocks.push(calculator.parseBlock(entry));
+      } catch {
+        showMessage(aggregateResult, `"${entry}": ${explainCidr(entry) ?? 'Invalid CIDR notation'}`, 'error');
+        return;
+      }
+    }
+    mergedBlocks = aggregateBlocks(blocks);
+    for (const block of mergedBlocks) {
+      const item = document.createElement('li');
+      item.textContent = calculator.formatBlock(block);
+      aggregateList.append(item);
+    }
+    aggregateExport.hidden = false;
+    showMessage(aggregateResult, `${entries.length} range(s) merged into ${mergedBlocks.length}`, 'success');
   });
 
   compareBtn.addEventListener('click', () => {
@@ -97,7 +184,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const b = calculator.parseBlock(compareInput.value);
       showMessage(compareResult, describeRelation(compareBlocks(a, b), calculator.formatBlock(a), calculator.formatBlock(b)), 'success');
     } catch (error) {
-      showMessage(compareResult, 'Invalid CIDR notation (check both ranges)', 'error');
+      const first = explainCidr(cidrInput.value);
+      const second = explainCidr(compareInput.value);
+      showMessage(compareResult, first ? `First range: ${first}` : second ? `Second range: ${second}` : 'Invalid CIDR notation', 'error');
     }
   });
 

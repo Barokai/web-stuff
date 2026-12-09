@@ -4,7 +4,7 @@ _Written 2026-12-09, after the audio visualizer TODO was worked through (PWA, IP
 merged). The per-tool `TODO.md` files list ideas; this file says which of them are actually worth the effort, in order.
 Every item ships as its own small PR with unit tests for the pure logic, README and version bump (see AGENTS.md)._
 
-## 1. Network tools: subnet tools (next)
+## 1. Network tools: subnet tools (done: split/compare v2.13.0, merge/export/validation v2.14.0)
 
 The CIDR calculator is the tool people use for practical work, and subnetting is the part it lacks.
 
@@ -17,7 +17,7 @@ The CIDR calculator is the tool people use for practical work, and subnetting is
 Pure BigInt logic in `network-tools/src/lib/`, tested with Vitest. May be delivered as two or three PRs (split and
 compare first, merge and export after).
 
-## 2. Audio visualizer: recovery from mid-run failures
+## 2. Audio visualizer: recovery from mid-run failures (next)
 
 - Microphone unplugged while running: react to the track's `ended` event with a clear message and a way to continue.
 - `AudioContext` created in the `suspended` state (iOS and others): resume on the user's gesture.
