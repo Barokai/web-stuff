@@ -49,6 +49,7 @@ public/                           web app manifest and icons, copied to dist/ as
 scripts/make-icons.mjs            regenerates the PNG icons
 vite.config.ts                    lists every page as a build input
 CONTRIBUTING.md                   short contributor guide (points to AGENTS.md)
+docs/PLAN.md                      what is still worth doing, in order
 ```
 
 ### Adding a tool
