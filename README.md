@@ -42,7 +42,8 @@ audio-visualizer-from-microphone/ index.html, README.md, src/
 network-tools/                    index.html, README.md, src/  (tests next to the code: *.test.ts)
 camera-utils/                     index.html, README.md, src/
 shared/docs.ts                    renders a tool's README (marked + DOMPurify)
-shared/version.ts                 shows the package.json version in the footer
+shared/version.ts                 footer with the package.json version, opens the "About" overlay (privacy, repo link)
+shared/dialog.ts, shared.css      the modal overlay and the styles of these shared elements
 shared/pwa.ts                     registers the service worker (production builds only)
 build/service-worker.ts           generates dist/sw.js (precache of the whole build) + test
 public/                           web app manifest and icons, copied to dist/ as is
@@ -59,6 +60,7 @@ docs/PLAN.md                      what is still worth doing, in order
 3. Add the page to `build.rollupOptions.input` in `vite.config.ts`.
 4. Add a card to the landing page (`index.html`) and a row to the table above.
 5. Add `<link rel="manifest" href="/manifest.webmanifest">` and call `registerServiceWorker()` from `shared/pwa` and `showVersion()` from `shared/version` in the script, so the tool works offline and shows the version.
+6. If the tool stores anything in the browser, list it in the "About" text in `shared/version.ts`.
 
 ## Deployment
 
@@ -67,6 +69,10 @@ docs/PLAN.md                      what is still worth doing, in order
 ## Offline / install (PWA)
 
 Every page links `manifest.webmanifest` and registers `sw.js`, which the build generates after bundling: it precaches every file in `dist/` (relative URLs, so it works under `/web-stuff/`) and serves them cache-first. After one online visit all tools work offline, and the site can be installed from the browser menu. Each build gets a new cache name (hash of the files), so a deploy replaces the old cache on the next visit; caches of other sites on the same domain are left alone (the update applies on the visit after it is fetched). The service worker is only registered in production builds, not by `bun run dev`. The icons are `public/icon.svg` plus 192/512 px PNGs, which `node scripts/make-icons.mjs` regenerates (same artwork, no dependencies).
+
+## Privacy
+
+Everything runs in the browser: no backend, no analytics, no cookies. Only the audio visualizer stores something (your presets and the selected microphone, in local storage), plus the offline copy of the app's files. Tap the version in the footer for the details.
 
 ## Browser support
 
