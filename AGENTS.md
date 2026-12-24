@@ -21,7 +21,8 @@ multi-page app and deployed to GitHub Pages from `main`. No framework: plain Typ
 
 ## Versions
 
-- The version lives in `package.json` and is shown in the footer of every page (`shared/version.ts`, injected by Vite).
+- The version lives in `package.json` and is shown in the footer of every page (`shared/version.ts`, injected by Vite);
+  tapping it opens the "About" overlay. Keep its privacy text there true when a tool starts storing or sending something.
 - **Always recommend bumping the version, in the same PR as the change** (not afterwards), together with the README and PR
   description checks. Rule of thumb: `bun run version:patch` (fixes, tweaks), `version:minor` (features), `version:major`
   (breaking changes). Ask the user if unsure; a docs-only change needs no bump.
