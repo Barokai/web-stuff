@@ -27,13 +27,19 @@ describe('buildServiceWorker', () => {
 describe('generated service worker', () => {
   function load() {
     const listeners: Record<string, (event: any) => void> = {};
-    const store = new Map<string, Map<string, string>>([['web-stuff-old', new Map()]]);
+    const store = new Map<string, Map<string, string>>([
+      ['web-stuff-old', new Map()],
+      ['other-app-1', new Map([['https://x.test/web-stuff/other.json', 'foreign']])],
+    ]);
     const fetched: string[] = [];
     const cachesMock = {
       open: async (name: string) => {
         const cache = store.get(name) ?? new Map<string, string>();
         store.set(name, cache);
-        return { addAll: async (reqs: { url: string }[]) => reqs.forEach((r) => cache.set(r.url, 'cached')) };
+        return {
+          addAll: async (reqs: { url: string }[]) => reqs.forEach((r) => cache.set(r.url, 'cached')),
+          match: async (request: { url: string }) => cache.get(request.url),
+        };
       },
       keys: async () => [...store.keys()],
       delete: async (name: string) => store.delete(name),
@@ -60,7 +66,7 @@ describe('generated service worker', () => {
     return { listeners, store, fetched };
   }
 
-  it('precaches on install, drops old caches on activate, serves cache-first for same-origin GETs only', async () => {
+  it('precaches on install, drops only its own old caches on activate, serves cache-first for same-origin GETs only', async () => {
     const { listeners, store, fetched } = load();
     let pending: Promise<unknown> = Promise.resolve();
     const wait = { waitUntil: (p: Promise<unknown>) => (pending = p) };
@@ -72,6 +78,9 @@ describe('generated service worker', () => {
     listeners.activate(wait);
     await pending;
     expect(store.has('web-stuff-old')).toBe(false);
+    expect([...store.keys()].filter((k) => k.startsWith('web-stuff-'))).toHaveLength(1);
+    // Other apps on the same origin (barokai.github.io) keep theirs.
+    expect(store.has('other-app-1')).toBe(true);
 
     const respond = async (url: string, method = 'GET') => {
       let result: unknown = 'untouched';

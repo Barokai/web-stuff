@@ -66,7 +66,7 @@ docs/PLAN.md                      what is still worth doing, in order
 
 ## Offline / install (PWA)
 
-Every page links `manifest.webmanifest` and registers `sw.js`, which the build generates after bundling: it precaches every file in `dist/` (relative URLs, so it works under `/web-stuff/`) and serves them cache-first. After one online visit all tools work offline, and the site can be installed from the browser menu. Each build gets a new cache name (hash of the files), so a deploy replaces the old cache on the next visit (the update applies on the visit after it is fetched). The service worker is only registered in production builds, not by `bun run dev`. The icons are `public/icon.svg` plus 192/512 px PNGs, which `node scripts/make-icons.mjs` regenerates (same artwork, no dependencies).
+Every page links `manifest.webmanifest` and registers `sw.js`, which the build generates after bundling: it precaches every file in `dist/` (relative URLs, so it works under `/web-stuff/`) and serves them cache-first. After one online visit all tools work offline, and the site can be installed from the browser menu. Each build gets a new cache name (hash of the files), so a deploy replaces the old cache on the next visit; caches of other sites on the same domain are left alone (the update applies on the visit after it is fetched). The service worker is only registered in production builds, not by `bun run dev`. The icons are `public/icon.svg` plus 192/512 px PNGs, which `node scripts/make-icons.mjs` regenerates (same artwork, no dependencies).
 
 ## Browser support
 
