@@ -53,7 +53,7 @@ A collection of camera-based utilities and image filters.
 
 ```bash
 bun install
-bun run watch
+bun run dev
 ```
 
 ## Browser Requirements

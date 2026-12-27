@@ -41,6 +41,15 @@
   padding-left: 1.25rem;
 }
 
+.app-dialog summary {
+  margin-top: 1.25rem;
+  min-height: 44px;
+  line-height: 44px;
+  font-weight: 600;
+  color: #03dac6;
+  cursor: pointer;
+}
+
 .app-dialog a {
   color: #b794f6;
 }

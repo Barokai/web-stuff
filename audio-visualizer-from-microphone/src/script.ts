@@ -16,10 +16,6 @@ import { audioHint, microphoneLostMessage, resumeOnGesture } from './viz/recover
 import { audioLevel, describeAudioError } from './viz/feedback';
 import { BUILT_IN_PRESETS, cleanPresetName, loadUserPresets, saveUserPresets, type Settings } from './viz/presets';
 
-interface Window {
-  webkitAudioContext: typeof AudioContext;
-}
-
 type VisualizationMode = 'bars' | 'waves' | 'circles' | 'fractal' | 'spectrum' | 'beat' | 'particles' | 'landscape';
 interface VisualizationStates {
   [key: string]: boolean;

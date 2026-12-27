@@ -10,7 +10,8 @@ multi-page app and deployed to GitHub Pages from `main`. No framework: plain Typ
 
 ## Conventions
 
-- **Bun** for everything: `bun install`, `bun run dev | build | test | typecheck`. Don't add npm/yarn lockfiles.
+- **Bun** for everything: `bun install`, `bun run dev | build | test | typecheck | lint`. Don't add npm/yarn lockfiles.
+- Bun is pinned in `package.json` (`packageManager`), Node in `.node-version`; CI reads both.
 - One root `package.json` and `tsconfig.json`. Tools don't get their own packages.
 - Every page must be listed in `build.rollupOptions.input` in `vite.config.ts`, or it won't be deployed.
 - Pages load their script as `<script type="module" src="./src/script.ts">`; Vite bundles it. Never commit `dist/`.
@@ -26,10 +27,13 @@ multi-page app and deployed to GitHub Pages from `main`. No framework: plain Typ
 - **Always recommend bumping the version, in the same PR as the change** (not afterwards), together with the README and PR
   description checks. Rule of thumb: `bun run version:patch` (fixes, tweaks), `version:minor` (features), `version:major`
   (breaking changes). Ask the user if unsure; a docs-only change needs no bump.
+- Every bump needs an entry at the top of `CHANGELOG.md` (a test compares it with `package.json`). It is shown in the "About"
+  overlay, so write it for the people using the tools: one short bullet per change they notice, no internals.
+- After the merge, `.github/workflows/tag.yml` tags the commit as `v<version>`. Never create these tags by hand.
 
 ## Before you finish
 
-Run `bun run test` and `bun run build`; CI runs the same and blocks the deploy if either fails.
+Run `bun run lint`, `bun run test` and `bun run build`; CI runs the same and blocks the deploy if one fails.
 
 ## Commits and pull requests
 

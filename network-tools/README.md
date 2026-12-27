@@ -44,8 +44,8 @@ Calculate IPv4 and IPv6 ranges from CIDR notation and check if IP addresses are 
 ### Setup
 
 ```bash
-npm install
-npm run watch
+bun install
+bun run dev
 ```
 
 ## Browser Support

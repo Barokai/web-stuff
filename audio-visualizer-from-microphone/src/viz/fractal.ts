@@ -2,10 +2,7 @@ import type { AudioVisualization } from './types';
 
 export class FractalVisualizer implements AudioVisualization {
     private zoom = 1;
-    private offsetX = 0;
-    private offsetY = 0;
     private maxIterations = 100;
-    private lastAvgVolume = 0;
     private colorOffset = 0;
     private juliaX = 0;
     private juliaY = 0;

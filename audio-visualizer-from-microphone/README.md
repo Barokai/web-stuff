@@ -112,7 +112,7 @@ Microphone access needs HTTPS or `localhost`.
 
 ```bash
 bun install
-bun run watch
+bun run dev
 ```
 
 ## Browser Requirements
