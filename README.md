@@ -14,7 +14,7 @@ Each tool has its own `README.md`, which is also shown in the tool's "Documentat
 
 ## Getting started
 
-Requires [Bun](https://bun.sh/docs/installation).
+Requires [Bun](https://bun.sh/docs/installation) (version: `packageManager` in `package.json`) for packages and scripts, and Node.js (version: `.node-version`), which Vite and Vitest run on.
 
 ```bash
 bun install
@@ -30,7 +30,8 @@ bun run dev
 | `bun run preview` | Serve the built `dist/` locally |
 | `bun run test` | Run the unit tests (Vitest) |
 | `bun run typecheck` | Typecheck only |
-| `bun run version:patch` / `version:minor` / `version:major` | Bump the version in `package.json` (shown in every page footer); do it in the same PR as the change |
+| `bun run lint` | Lint with [Oxlint](https://oxc.rs) (`.oxlintrc.json`) |
+| `bun run version:patch` / `version:minor` / `version:major` | Bump the version in `package.json` (shown in every page footer); do it in the same PR as the change, with an entry in `CHANGELOG.md` |
 
 The microphone and camera need a secure context: `localhost` works, a hosted copy needs HTTPS (GitHub Pages provides it).
 
@@ -43,6 +44,7 @@ network-tools/                    index.html, README.md, src/  (tests next to th
 camera-utils/                     index.html, README.md, src/
 shared/docs.ts                    renders a tool's README (marked + DOMPurify)
 shared/version.ts                 footer with the package.json version, opens the "About" overlay (privacy, repo link)
+shared/changelog.ts               renders CHANGELOG.md for "What's new" in the "About" overlay + test
 shared/install.ts                 "Install app" button (browser prompt, or the manual steps on iOS) + test
 shared/dialog.ts, shared.css      the modal overlay and the styles of these shared elements
 shared/pwa.ts                     registers the service worker (production builds only)
@@ -50,6 +52,7 @@ build/service-worker.ts           generates dist/sw.js (precache of the whole bu
 public/                           web app manifest and icons, copied to dist/ as is
 scripts/make-icons.mjs            regenerates the PNG icons
 vite.config.ts                    lists every page as a build input
+CHANGELOG.md                      changes per version, for the people using the tools
 CONTRIBUTING.md                   short contributor guide (points to AGENTS.md)
 docs/PLAN.md                      what is still worth doing, in order
 ```
@@ -65,7 +68,9 @@ docs/PLAN.md                      what is still worth doing, in order
 
 ## Deployment
 
-`.github/workflows/static.yml` runs on every push and pull request: install, test, typecheck and build with Bun. On `main`, the `dist/` folder is deployed to GitHub Pages. The build uses a relative base (`./`), so it works under the repository's Pages path.
+`.github/workflows/static.yml` runs on every push and pull request: install, lint, test, typecheck and build. On `main`, the `dist/` folder is deployed to GitHub Pages. The build uses a relative base (`./`), so it works under the repository's Pages path.
+
+`.github/workflows/tag.yml` tags each new version on `main` as `v<version>`.
 
 ## Offline / install (PWA)
 

@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (ipCheckInput.value.trim()) {
         checkBtn.click();
       }
-    } catch (error) {
+    } catch {
       const message = explainCidr(cidrInput.value) ?? 'Invalid CIDR notation';
       networkInfo.replaceChildren();
       const item = document.createElement('div');
@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
       checkResult.textContent = isInRange
         ? `✓ IP ${ip} is within the range of ${cidr}`
         : `✗ IP ${ip} is NOT within the range of ${cidr}`;
-    } catch (error) {
+    } catch {
       checkResult.className = 'check-result error';
       checkResult.textContent = 'Invalid IP address or CIDR notation';
     }
@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const a = calculator.parseBlock(cidrInput.value);
       const b = calculator.parseBlock(compareInput.value);
       showMessage(compareResult, describeRelation(compareBlocks(a, b), calculator.formatBlock(a), calculator.formatBlock(b)), 'success');
-    } catch (error) {
+    } catch {
       const first = explainCidr(cidrInput.value);
       const second = explainCidr(compareInput.value);
       showMessage(compareResult, first ? `First range: ${first}` : second ? `Second range: ${second}` : 'Invalid CIDR notation', 'error');

@@ -1,4 +1,6 @@
 import './shared.css';
+import changelog from '../CHANGELOG.md?raw';
+import { changelogHtml } from './changelog';
 import { openDialog } from './dialog';
 
 const REPO_URL = 'https://github.com/Barokai/web-stuff';
@@ -27,7 +29,12 @@ const ABOUT = `
     target="_blank" rel="noopener noreferrer">GitHub privacy statement</a>.</p>
 
   <h3>Source code</h3>
-  <p><a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">github.com/Barokai/web-stuff</a></p>`;
+  <p><a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">github.com/Barokai/web-stuff</a></p>
+
+  <details>
+    <summary>What's new</summary>
+    ${changelogHtml(changelog)}
+  </details>`;
 
 /**
  * Appends the page footer with a "web-stuff vX.Y.Z" button that opens the "About" overlay, and returns the footer.

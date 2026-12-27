@@ -13,7 +13,7 @@ export function openDialog(title: string, html: string): void {
     <div class="app-dialog-content">
       <h2 tabindex="-1" autofocus>${title}</h2>
       ${html}
-      <form method="dialog"><button class="app-dialog-close">Close</button></form>
+      <form method="dialog" class="app-dialog-actions"><button class="app-dialog-close">Close</button></form>
     </div>`;
 
   // The content fills the dialog, so a click on the dialog itself is a click on the backdrop.
