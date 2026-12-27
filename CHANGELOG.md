@@ -10,6 +10,8 @@ No internals (tooling, refactoring): those are in the git history.
 ## 2.18.0 – 2026-12-27
 
 - **About:** "What's new" lists the changes of each version.
+- The "Close" button of the overlays stays visible while you scroll.
+- **Network Tools:** The page no longer scrolls sideways on phones.
 
 ## 2.17.0 – 2026-12-24
 

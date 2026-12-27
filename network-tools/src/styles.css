@@ -144,5 +144,6 @@ body {
 
     .text-input {
         max-width: none;
+        box-sizing: border-box;
     }
 }

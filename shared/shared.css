@@ -5,6 +5,7 @@
   padding: 0;
   overflow: auto;
   overscroll-behavior: contain;
+  scroll-padding-bottom: 6rem;
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 12px;
   background: #1e1e1e;
@@ -67,8 +68,14 @@
   cursor: pointer;
 }
 
-.app-dialog-close {
-  margin-top: 1.5rem;
+/* Stays in view: "What's new" is several screens long on a phone. */
+.app-dialog-actions {
+  position: sticky;
+  bottom: 0;
+  margin: 1.5rem -1.5rem -1.5rem;
+  padding: 0.75rem 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  background: #1e1e1e;
 }
 
 .app-install[hidden] {
@@ -97,6 +104,7 @@
   cursor: pointer;
 }
 
+.app-dialog summary:focus-visible,
 .app-dialog-close:focus-visible,
 .app-install:focus-visible,
 .app-version-button:focus-visible {
